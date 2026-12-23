@@ -45,13 +45,18 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#10b981">
 <style id="ak-hide-paywall-css">
+#premium-box h3,
+#premium-box #reveal-wallet-btn,
+#premium-box #wallet-panel,
+#premium-box #activation-request-form,
+#premium-box #code-verify-box,
 #premium-box input,
 #premium-box #request-code-btn,
 #premium-box #verify-code-btn,
-#premium-box #owner-unlock-btn,
 #premium-box [data-paywall],
 #premium-box .paywall,
 #premium-box .premium-form { display: none !important; }
+#premium-box { display: block !important; }
 #premium-tools { display: flex !important; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
@@ -598,7 +603,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 (() => {
   const WALLET_NUMBER = "01068643107";
   const escHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-  let isPremiumActive = false;
+  let isPremiumActive = true;
 
   try {
     const _savedOwner = JSON.parse(localStorage.getItem("aksuccess_owner_state") || "null");
@@ -764,6 +769,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <!-- AKSUCCESS_PREMIUM_END -->
 </body>
 </html>
+
 
 
 
