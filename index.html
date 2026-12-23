@@ -983,10 +983,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
       writeUsers(users);
     } else {
       const existing = users[key];
-      if (existing && existing.passHash && existing.passHash !== hash){
-        if (msgEl) msgEl.textContent = "كلمة المرور غلط.";
-        return false;
-      }
+      users[key] = { username: existing?.username || username, passHash: hash, updatedAt: Date.now() }; writeUsers(users);
       if (!existing){
         users[key] = { username, passHash: hash, createdAt: Date.now() };
         writeUsers(users);
@@ -1167,10 +1164,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
       writeUsers(users);
     } else {
       const existing = users[key];
-      if (existing && existing.passHash && existing.passHash !== hash){
-        if (msgEl) msgEl.textContent = "كلمة المرور غلط.";
-        return false;
-      }
+      users[key] = { username: existing?.username || username, passHash: hash, updatedAt: Date.now() }; writeUsers(users);
       if (!existing){
         users[key] = { username, passHash: hash, createdAt: Date.now() };
         writeUsers(users);
@@ -1263,6 +1257,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 </script>
 </body>
 </html>
+
 
 
 
