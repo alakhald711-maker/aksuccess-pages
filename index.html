@@ -64,13 +64,13 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
 <script>
 (function(){
   const BASE_KEY = "aksuccess_owner_state";
+  const origGet = localStorage.getItem.bind(localStorage);
+  const origSet = localStorage.setItem.bind(localStorage);
+  const origRem = localStorage.removeItem.bind(localStorage);
   function getOwnerKey(){
     const sess = (origGet("A.Ksuccess_session_v1") || "").toLowerCase().trim();
     return sess ? `${BASE_KEY}__${encodeURIComponent(sess)}` : `${BASE_KEY}__guest`;
   }
-  const origGet = localStorage.getItem.bind(localStorage);
-  const origSet = localStorage.setItem.bind(localStorage);
-  const origRem = localStorage.removeItem.bind(localStorage);
 
   // لو فيه مفتاح قديم عام، انقله للضيف مرة واحدة ثم احذفه عشان ما يتسربش لغيرك
   const legacy = origGet(BASE_KEY);
@@ -1273,6 +1273,7 @@ if (location.hash === "#resetauth") {
 </script>
 </body>
 </html>
+
 
 
 
