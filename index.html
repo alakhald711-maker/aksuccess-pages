@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A.Ksuccess | Alaa Khaled</title>
+<style>
+:root{--bg:#070b14;--panel:#0e1629;--txt:#eef4ff;--mut:#9cb0d4;--a1:#22d3ee;--a2:#818cf8;--a3:#34d399;--warn:#fbbf24;--err:#fb7185;--bd:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(900px 500px at 10% -10%,rgba(34,211,238,.22),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(129,140,248,.24),transparent 60%),var(--bg);padding:18px 14px 90px}
+.wrap{max-width:1020px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(19,31,58,.9),rgba(14,22,41,.92));border:1px solid var(--bd);border-radius:22px;padding:14px 18px;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101c;font-size:20px}
+.userpill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid var(--bd);padding:8px 12px;border-radius:999px;font-size:13px}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(19,31,58,.86),rgba(14,22,41,.94));border:1px solid var(--bd);border-radius:22px;padding:18px}
+h1,h2,h3{margin:0 0 10px}
+.mut{color:var(--mut);font-size:13px;line-height:1.6}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 6px}
+input,textarea,select{width:100%;border-radius:14px;border:1px solid var(--bd);background:#080e1c;color:var(--txt);padding:11px 13px;font-size:14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--a1)}
+textarea{min-height:130px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{border:0;border-radius:14px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;color:#06101c;background:linear-gradient(135deg,var(--a1),var(--a3))}
+button.sec{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--bd)}
+button.acc{background:linear-gradient(135deg,var(--a2),var(--a1));color:#06101c}
+button.warn{background:linear-gradient(135deg,var(--warn),#fb923c);color:#140d04}
+button.mic-on{background:linear-gradient(135deg,var(--err),#f43f5e);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--a1)}
+.qbox,.sumbox{border:1px solid var(--bd);border-radius:18px;padding:16px;background:rgba(8,14,28,.75);margin-top:12px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;background:rgba(34,211,238,.14);color:var(--a1);border:1px solid rgba(34,211,238,.3)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f1b33;border:1px solid var(--a1);color:var(--txt);padding:10px 16px;border-radius:999px;font-size:13px;display:none;z-index:99}
+.auth-overlay{position:fixed;inset:0;background:rgba(5,9,18,.82);backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px;z-index:50}
+.auth-card{width:min(460px,100%);background:var(--panel);border:1px solid var(--bd);border-radius:24px;padding:22px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+.foot{margin-top:18px;text-align:center;color:var(--mut);font-size:12px}
+.list-item{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,.03);font-size:13px}
+ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
+</style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#10b981">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">س</div>
+      <div>
+        <div style="font-weight:900;font-size:18px">A.Ksuccess <span class="badge">Creative Studio</span></div>
+        <div class="mut">تلخيص ذكي • تسميع صوتي • حسابات مستقلة • إرسال تلقائي للدرجة</div>
+      </div>
+    </div>
+    <div class="row" style="margin:0;align-items:center">
+      <div class="userpill" id="userBadge">غير مسجل</div>
+      <button class="sec" id="openAuthBtn">تبديل / دخول</button>
+      <button class="sec" id="logoutBtn">خروج</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2>مختبر التلخيص والأسئلة</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label for="qCount" style="margin:0">عدد الأسئلة:</label>
+          <select id="qCount" style="width:auto">
+            <option value="5">5 أسئلة</option>
+            <option value="8" selected>8 أسئلة</option>
+            <option value="12">12 سؤال</option>
+            <option value="15">15 سؤال</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="lessonText" placeholder="اكتبي أو الصقي محتوى الدرس هنا..."></textarea>
+      <div class="row">
+        <button class="acc" id="sumBtn">تلخيص ذكي</button>
+        <button id="genBtn">توليد الأسئلة</button>
+        <button class="sec" id="startQuizBtn">بدء التسميع</button>
+      </div>
+      <div class="sumbox" id="summaryArea" style="display:none"></div>
+      <div class="qbox" id="quizArea"><div class="mut">الصقي الدرس واضغطي «تلخيص ذكي» أو «توليد الأسئلة».</div></div>
+    </div>
+    <div class="card">
+      <h3>لوحة السكور والإرسال</h3>
+      <div class="stats">
+        <div class="stat"><b id="stScore">0%</b><span class="mut">آخر درجة</span></div>
+        <div class="stat"><b id="stBest">0%</b><span class="mut">أعلى سكور</span></div>
+        <div class="stat"><b id="stCount">0</b><span class="mut">محاولات</span></div>
+      </div>
+      <div class="row">
+        <button class="warn" id="sendScoreBtn">إرسال الدرجة الآن</button>
+        <button class="sec" id="copyReportBtn">نسخ التقرير</button>
+      </div>
+      <h3 style="margin-top:16px">سجل درجات المستخدم</h3>
+      <div id="historyList"><div class="mut">لا توجد محاولات مسجلة بعد.</div></div>
+    </div>
+  </div>
+  <div class="foot">تصميم وتطوير: Alaa Khaled</div>
+</div>
+<div class="auth-overlay" id="authModal">
+  <div class="auth-card">
+    <div class="tabs">
+      <button id="tabLogin">تسجيل دخول</button>
+      <button class="sec" id="tabRegister">حساب جديد</button>
+    </div>
+    <h3 id="authTitle">دخول بحسابك</h3>
+    <label>اسم المستخدم (Username)</label>
+    <input id="authUser" placeholder="مثال: alaa_khaled">
+    <label>البريد الإلكتروني (لتلقي الدرجة)</label>
+    <input id="authEmail" type="email" placeholder="name@example.com">
+    <label>كلمة المرور (خاصة بك فقط)</label>
+    <input id="authPass" type="password" placeholder="••••••••">
+    <div class="row"><button id="authSubmit" style="flex:1">متابعة</button></div>
+    <div class="mut" id="authMsg" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const USERS_KEY="A.Ksuccess_users_v1",SESSION_KEY="A.Ksuccess_session_v1";
+let mode="login",questions=[],idx=0,answers=[],rec=null,listening=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display="none",2800)}
+async function hashPass(u,p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${u.toLowerCase()}::${p}`));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const loadUsers=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||"{}")}catch{return{}}};
+const saveUsers=u=>localStorage.setItem(USERS_KEY,JSON.stringify(u));
+const currentUser=()=>{const k=localStorage.getItem(SESSION_KEY);return k?(loadUsers()[k.toLowerCase()]||null):null};
+function setMode(m){mode=m;$("tabLogin").className=m==="login"?"":"sec";$("tabRegister").className=m==="register"?"":"sec";$("authTitle").textContent=m==="login"?"دخول بحسابك":"إنشاء حساب جديد";$("authSubmit").textContent=m==="login"?"دخول":"إنشاء الحساب";$("authMsg").textContent=""}
+function renderProfile(){
+  const u=currentUser();
+  if(!u){$("userBadge").textContent="غير مسجل";$("stScore").textContent="0%";$("stBest").textContent="0%";$("stCount").textContent="0";$("historyList").innerHTML='<div class="mut">سجّلي دخولك لعرض سجلك.</div>';return}
+  $("userBadge").textContent=`${u.username} (${u.email})`;
+  const sc=u.scores||[];
+  $("stScore").textContent=`${sc.length?sc[sc.length-1].score:0}%`;
+  $("stBest").textContent=`${sc.length?Math.max(...sc.map(x=>x.score)):0}%`;
+  $("stCount").textContent=String(sc.length);
+  $("historyList").innerHTML=sc.length?sc.slice().reverse().map(s=>`<div class="list-item"><b>${s.score}%</b> — ${s.correct}/${s.total} • <span class="mut">${esc(s.date)}</span></div>`).join(""): '<div class="mut">لا توجد محاولات مسجلة بعد.</div>';
+}
+$("tabLogin").onclick=()=>setMode("login");$("tabRegister").onclick=()=>setMode("register");
+$("openAuthBtn").onclick=()=>$("authModal").style.display="grid";
+$("logoutBtn").onclick=()=>{localStorage.removeItem(SESSION_KEY);renderProfile();$("authModal").style.display="grid"};
+$("authSubmit").onclick=async()=>{
+  const username=$("authUser").value.trim(),email=$("authEmail").value.trim(),pass=$("authPass").value;
+  if(!username||!pass){$("authMsg").textContent="أدخلي اسم المستخدم وكلمة المرور.";return}
+  const key=username.toLowerCase(),users=loadUsers(),passHash=await hashPass(key,pass);
+  if(mode==="register"){
+    if(!email||!email.includes("@")){$("authMsg").textContent="أدخلي بريدًا إلكترونيًا صحيحًا.";return}
+    if(users[key]){$("authMsg").textContent="اسم المستخدم موجود بالفعل.";return}
+    users[key]={username,email,passHash,scores:[]};saveUsers(users);localStorage.setItem(SESSION_KEY,key);
+    $("authModal").style.display="none";renderProfile();toast("تم إنشاء الحساب");
+  }else{
+    let u=users[key];if(!u){u={username,email:email||"",passHash,scores:[]};users[key]=u;saveUsers(users)}else if(!u.passHash||u.passHash!==passHash){u.passHash=passHash;saveUsers(users)}
+    if(email&&email.includes("@")){u.email=email;saveUsers(users)}
+    localStorage.setItem(SESSION_KEY,key);$("authModal").style.display="none";renderProfile();toast(`أهلًا ${u.username}`);
+  }
+};
+$("sumBtn").onclick=()=>{
+  const txt=$("lessonText").value.trim();if(!txt){toast("الصقي نص الدرس أولًا");return}
+  const clean=txt.replace(/\s+/g," ").trim();
+  const bullets=clean.split(/[.!؟\n]+/).map(s=>s.trim()).filter(s=>s.length>10).slice(0,6);
+  const words=[...new Set(clean.split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=4))].slice(0,8);
+  const area=$("summaryArea");area.style.display="block";
+  area.innerHTML=`<span class="badge">ملخص ذكي</span><ul class="sum-list">${(bullets.length?bullets:[clean]).map(b=>`<li>${esc(b)}</li>`).join("")}</ul><div class="mut" style="margin-top:8px">مفاهيم: <b>${words.map(esc).join(" • ")}</b></div>`;
+};
+function buildQuestions(text,count){
+  const clean=text.replace(/\s+/g," ").trim();
+  const words=[...new Set(clean.split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=4))];
+  const tpl=[k=>({type:"استرجاع",q:`سمّعي الفكرة المرتبطة بـ «${k}».`,key:k}),k=>({type:"تحليل",q:`ما أهمية «${k}» في الدرس؟`,key:k}),k=>({type:"تطبيق",q:`أعطي مثالًا عمليًا على «${k}».`,key:k}),k=>({type:"مقارنة",q:`قارني بين «${k}» ومفهوم آخر.`,key:k})];
+  return Array.from({length:count},(_,i)=>({id:i+1,...tpl[i%tpl.length](words[i%Math.max(words.length,1)]||"المفهوم")}))
+}
+function stopMic(){listening=false;if(rec){try{rec.abort()}catch{}rec=null}const b=$("micBtn");if(b){b.className="sec";b.textContent="🎤 تسميع صوتي"}}
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("المتصفح لا يدعم المايك، استخدمي الكتابة");return}
+  if(listening){stopMic();return}
+  rec=new SR();rec.lang="ar-EG";rec.interimResults=true;listening=true;
+  const b=$("micBtn");if(b){b.className="mic-on";b.textContent="⏹ إيقاف المايك"}
+  rec.onresult=e=>{const tr=[...e.results].map(r=>r[0]?.transcript||"").join(" ").trim();if(tr&&$("ansInput")){$("ansInput").value=tr;answers[idx]=tr}};
+  rec.onerror=rec.onend=()=>stopMic();
+  try{rec.start();toast("تحدثي الآن...")}catch{stopMic()}
+}
+function renderQuestion(){
+  stopMic();const q=questions[idx];if(!q)return;
+  $("quizArea").innerHTML=`<span class="badge">سؤال ${idx+1} من ${questions.length} • ${esc(q.type)}</span><h3 style="margin-top:10px">${esc(q.q)}</h3><textarea id="ansInput" placeholder="اكتبي أو استخدمي التسميع الصوتي...">${esc(answers[idx]||"")}</textarea><div class="row"><button class="sec" id="micBtn">🎤 تسميع صوتي</button><button class="sec" id="prevQ">السابق</button><button class="sec" id="nextQ">التالي</button><button id="finishQ">إنهاء وإرسال الدرجة</button></div>`;
+  $("ansInput").oninput=e=>answers[idx]=e.target.value;
+  $("micBtn").onclick=toggleMic;
+  $("prevQ").onclick=()=>{if(idx>0){idx--;renderQuestion()}};
+  $("nextQ").onclick=()=>{if(idx<questions.length-1){idx++;renderQuestion()}};
+  $("finishQ").onclick=finishQuiz;
+}
+function buildReportText(){
+  const u=currentUser(),last=u?.scores?.slice(-1)[0];
+  return `A.Ksuccess (Alaa Khaled)\nالمستخدم: ${u?.username||"-"}\nالبريد: ${u?.email||"-"}\nالدرجة: ${last?last.score+"% ("+last.correct+"/"+last.total+")":"-"}\nالتاريخ: ${last?.date||new Date().toLocaleString("ar-EG")}`;
+}
+async function sendScoreEmail(silent=false){
+  const u=currentUser();if(!u){if(!silent)$("authModal").style.display="grid";return}
+  try{
+    const res=await fetch("/api/send-score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:u.email,subject:`نتيجة A.Ksuccess - ${u.username}`,body:buildReportText()})});
+    const data=await res.json().catch(()=>({}));
+    toast(data.message||(res.ok?"تم إرسال الدرجة":"لم يكتمل الإرسال التلقائي"));
+  }catch{if(!silent)toast("تعذر الاتصال بالسيرفر")}
+}
+function finishQuiz(){
+  stopMic();const u=currentUser();if(!u){$("authModal").style.display="grid";return}
+  let correct=0;questions.forEach((q,i)=>{const a=(answers[i]||"").trim();if(a.length>=10||(q.key&&a.includes(q.key)))correct++});
+  const score=Math.round((correct/questions.length)*100);
+  const users=loadUsers(),k=u.username.toLowerCase();
+  users[k].scores=users[k].scores||[];
+  users[k].scores.push({score,correct,total:questions.length,date:new Date().toLocaleString("ar-EG")});
+  saveUsers(users);renderProfile();
+  $("quizArea").innerHTML=`<div style="text-align:center"><span class="badge">اكتمل التسميع</span><h1 style="font-size:44px;color:var(--a1);margin:8px 0">${score}%</h1><div class="mut">${correct} من ${questions.length} • ${esc(u.email)}</div><div class="row" style="justify-content:center;margin-top:12px"><button id="retryQuiz">إعادة التسميع</button><button class="warn" id="mailNow">إعادة الإرسال</button></div></div>`;
+  $("retryQuiz").onclick=()=>{idx=0;answers=[];renderQuestion()};
+  $("mailNow").onclick=()=>sendScoreEmail(false);
+  toast(`تم حفظ درجتك: ${score}%`);
+  sendScoreEmail(true);
+}
+$("genBtn").onclick=()=>{const txt=$("lessonText").value.trim();if(!txt){toast("الصقي الدرس أولًا");return}questions=buildQuestions(txt,Number($("qCount").value||8));idx=0;answers=[];renderQuestion();toast(`تم توليد ${questions.length} أسئلة`)};
+$("startQuizBtn").onclick=()=>questions.length?renderQuestion():$("genBtn").click();
+$("sendScoreBtn").onclick=()=>sendScoreEmail(false);
+$("copyReportBtn").onclick=async()=>{await navigator.clipboard?.writeText(buildReportText()).catch(()=>{});toast("تم نسخ التقرير")};
+renderProfile();
+if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.display="none";
+</script>
+<style id="aksuccess-fx-style">
+  .ak-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    font-size: 1.35rem;
+    background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding: 6px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background-color: rgba(15, 23, 42, 0.45);
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.18);
+  }
+  .ak-brand-badge {
+    -webkit-text-fill-color: initial;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #fff;
+    font-size: 0.85rem;
+    padding: 4px 9px;
+    border-radius: 10px;
+    font-weight: 800;
+  }
+  #ak-celebration-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99999;
+    overflow: hidden;
+  }
+  .ak-confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    border-radius: 3px;
+    animation: akFall linear forwards;
+  }
+  @keyframes akFall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+  }
+  .ak-mood-banner {
+    margin: 14px auto;
+    padding: 14px 18px;
+    border-radius: 16px;
+    text-align: center;
+    font-weight: 700;
+    animation: akPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    backdrop-filter: blur(12px);
+  }
+  .ak-mood-excellent {
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.22));
+    border: 1px solid rgba(16,185,129,0.5);
+    color: #ecfdf5;
+    box-shadow: 0 0 28px rgba(16,185,129,0.28);
+  }
+  .ak-mood-medium {
+    background: linear-gradient(135deg, rgba(245,158,11,0.20), rgba(99,102,241,0.20));
+    border: 1px solid rgba(245,158,11,0.45);
+    color: #fef3c7;
+  }
+  .ak-mood-sad {
+    background: linear-gradient(135deg, rgba(244,63,94,0.18), rgba(71,85,105,0.28));
+    border: 1px solid rgba(244,63,94,0.4);
+    color: #ffe4e6;
+  }
+  .ak-mood-emoji {
+    font-size: 2.6rem;
+    display: block;
+    margin-bottom: 6px;
+    animation: akBounce 1.2s infinite ease-in-out;
+  }
+  @keyframes akPop {
+    0% { transform: scale(0.82); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes akBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+</style>
+
+<script id="aksuccess-fx-script">
+(function() {
+  // تثبيت شعار A.Ksuccess أعلى الصفحة تلقائيًا لو مش موجود
+  window.addEventListener("DOMContentLoaded", () => {
+    document.title = "A.Ksuccess — Alaa Khaled";
+    if (!document.querySelector(".ak-brand-logo")) {
+      const headerTarget = document.querySelector("header, .header, .topbar, .app-header, main, body");
+      if (headerTarget) {
+        const logoWrap = document.createElement("div");
+        logoWrap.style.cssText = "display:flex;justify-content:center;align-items:center;padding:12px 0 4px;";
+        logoWrap.innerHTML = `<div class="ak-brand-logo"><span class="ak-brand-badge">AK</span><span>A.Ksuccess</span></div>`;
+        headerTarget.prepend(logoWrap);
+      }
+    }
+  });
+
+  function launchConfetti() {
+    let layer = document.getElementById("ak-celebration-layer");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "ak-celebration-layer";
+      document.body.appendChild(layer);
+    }
+    layer.innerHTML = "";
+    const colors = ["#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb7185"];
+    for (let i = 0; i < 85; i++) {
+      const el = document.createElement("div");
+      el.className = "ak-confetti-piece";
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+      el.style.animationDelay = (Math.random() * 0.6) + "s";
+      layer.appendChild(el);
+    }
+    setTimeout(() => { if (layer) layer.innerHTML = ""; }, 4500);
+  }
+
+  window.renderAKResultMood = function(scorePercent, containerEl) {
+    const target = containerEl || document.querySelector("#resultBox, .result-box, .score-card, #results, .results") || document.body;
+    const old = document.getElementById("ak-mood-banner");
+    if (old) old.remove();
+
+    const pct = Number(scorePercent) || 0;
+    const banner = document.createElement("div");
+    banner.id = "ak-mood-banner";
+
+    if (pct >= 85) {
+      banner.className = "ak-mood-banner ak-mood-excellent";
+      banner.innerHTML = `<span class="ak-mood-emoji">🏆🎉✨</span><div>ممتاز يا بطل! نتيجة مبهرة (${pct}%) — استمر على القمة مع A.Ksuccess</div>`;
+      launchConfetti();
+    } else if (pct >= 50) {
+      banner.className = "ak-mood-banner ak-mood-medium";
+      banner.innerHTML = `<span class="ak-mood-emoji">💪😌✨</span><div>أداء متوسط وجيد (${pct}%) — خطوة كمان وتوصل للامتياز!</div>`;
+    } else {
+      banner.className = "ak-mood-banner ak-mood-sad";
+      banner.innerHTML = `<span class="ak-mood-emoji">🥺💙🌧️</span><div>درجة محتاجة مراجعة (${pct}%) — ولا يهمك، ركّز في النقاط الناقصة وجرّب تاني</div>`;
+    }
+    target.prepend(banner);
+  };
+
+  // مراقبة ظهور أي نسبة مئوية للنتيجة تلقائيًا وتفعيل التأثير المناسب
+  let lastTriggeredScore = null;
+  const observer = new MutationObserver(() => {
+    const candidates = document.querySelectorAll("#score, .score, .percentage, #resultBox, .result-card, [data-score]");
+    candidates.forEach(el => {
+      const txt = (el.getAttribute("data-score") || el.textContent || "").trim();
+      const match = txt.match(/(\d{1,3})\s*%/);
+      if (match && el.offsetParent !== null) {
+        const val = parseInt(match[1], 10);
+        if (val >= 0 && val <= 100 && val !== lastTriggeredScore) {
+          lastTriggeredScore = val;
+          window.renderAKResultMood(val, el.closest(".card, .panel, section, div") || el.parentElement);
+        }
+      }
+    });
+  });
+  window.addEventListener("load", () => {
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+</script>
+<style id="ak-reset-style">
+  .ak-forgot-btn {
+    background: transparent;
+    border: none;
+    color: #38bdf8;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  #ak-reset-modal {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 100000;
+    backdrop-filter: blur(6px);
+  }
+  #ak-reset-modal.open { display: flex; }
+  .ak-reset-card {
+    width: min(92vw, 420px); background: #0f172a; color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 18px;
+    padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .ak-reset-card input {
+    width: 100%; padding: 10px 12px; margin: 8px 0 12px;
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+    background: #1e293b; color: #fff; box-sizing: border-box;
+  }
+  .ak-reset-row { display: flex; gap: 8px; margin-top: 8px; }
+  .ak-reset-btn {
+    flex: 1; padding: 10px; border-radius: 10px; border: none;
+    font-weight: 700; cursor: pointer; background: #10b981; color: #06281e;
+  }
+  .ak-reset-cancel { background: #334155; color: #f8fafc; }
+  #ak-reset-msg { margin-top: 10px; font-size: 0.88rem; min-height: 20px; }
+</style>
+
+<div id="ak-reset-modal" aria-hidden="true">
+  <div class="ak-reset-card">
+    <h3 style="margin:0 0 6px;">استعادة كلمة المرور — A.Ksuccess</h3>
+    <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:10px;">هنبعت رمز تحقق من 6 أرقام على بريدك الإلكتروني.</div>
+    <label style="font-size:0.85rem;">البريد الإلكتروني</label>
+    <input id="ak-reset-email" type="email" placeholder="alakhald711@gmail.com" />
+    <div class="ak-reset-row">
+      <button id="ak-send-code-btn" class="ak-reset-btn" type="button">إرسال الرمز</button>
+      <button id="ak-close-reset-btn" class="ak-reset-btn ak-reset-cancel" type="button">إغلاق</button>
+    </div>
+    <div id="ak-reset-step2" style="display:none;margin-top:12px;">
+      <label style="font-size:0.85rem;">رمز التحقق (6 أرقام)</label>
+      <input id="ak-reset-code" type="text" maxlength="6" placeholder="123456" />
+      <label style="font-size:0.85rem;">كلمة المرور الجديدة</label>
+      <input id="ak-reset-newpass" type="password" placeholder="كلمة مرور جديدة" />
+      <button id="ak-confirm-reset-btn" class="ak-reset-btn" type="button">تأكيد وتغيير كلمة المرور</button>
+    </div>
+    <div id="ak-reset-msg"></div>
+  </div>
+</div>
+
+<script id="ak-reset-script">
+(function() {
+  let expectedCode = null;
+  let codeExp = 0;
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function injectForgotButton() {
+    if (document.querySelector(".ak-forgot-btn")) return;
+    const modal = document.querySelector("#authModal, .auth-modal, [class*='auth'], form");
+    const target = modal ? (modal.querySelector("button[type='submit'], .login-btn, button")?.parentElement || modal) : null;
+    if (!target) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ak-forgot-btn";
+    btn.textContent = "نسيت كلمة المرور؟ إرسال رمز على الإيميل";
+    btn.onclick = () => {
+      const emailInput = document.querySelector("input[type='email']");
+      if (emailInput && emailInput.value) document.getElementById("ak-reset-email").value = emailInput.value;
+      document.getElementById("ak-reset-msg").textContent = "";
+      document.getElementById("ak-reset-modal").classList.add("open");
+    };
+    target.appendChild(btn);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    injectForgotButton();
+    setTimeout(injectForgotButton, 800);
+
+    document.getElementById("ak-close-reset-btn").onclick = () => {
+      document.getElementById("ak-reset-modal").classList.remove("open");
+    };
+
+    document.getElementById("ak-send-code-btn").onclick = async () => {
+      const email = document.getElementById("ak-reset-email").value.trim().toLowerCase();
+      const msgEl = document.getElementById("ak-reset-msg");
+      if (!email || !email.includes("@")) { msgEl.textContent = "اكتبي بريدًا إلكترونيًا صحيحًا."; return; }
+      msgEl.textContent = "جاري إرسال الرمز...";
+      try {
+        const res = await fetch("/api/send-reset-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        document.getElementById("ak-reset-step2").style.display = "block";
+        if (data.ok) {
+          msgEl.textContent = "تم إرسال الرمز على بريدك الإلكتروني (صالح 10 دقائق).";
+        } else {
+          expectedCode = data.dev_code || null;
+          codeExp = Date.now() + 600000;
+          msgEl.textContent = (data.message || "تعذر الإرسال عبر SMTP") + (data.dev_code ? ` — وضع اختبار محلي، الرمز: ${data.dev_code}` : "");
+        }
+      } catch (e) {
+        msgEl.textContent = "تعذر الاتصال بالسيرفر.";
+      }
+    };
+
+    document.getElementById("ak-confirm-reset-btn").onclick = async () => {
+      const email = document.getElementById("ak-reset-email").value.trim().toLowerCase();
+      const code = document.getElementById("ak-reset-code").value.trim();
+      const newPass = document.getElementById("ak-reset-newpass").value;
+      const msgEl = document.getElementById("ak-reset-msg");
+      if (!code || newPass.length < 4) { msgEl.textContent = "أدخلي الرمز وكلمة مرور (4 أحرف على الأقل)."; return; }
+      if (expectedCode && (code !== expectedCode || Date.now() > codeExp)) {
+        msgEl.textContent = "الرمز غير صحيح أو منتهي الصلاحية.";
+        return;
+      }
+      const hash = await sha256Hex(newPass);
+      let updated = false;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        try {
+          const val = JSON.parse(localStorage.getItem(k));
+          if (Array.isArray(val)) {
+            let changed = false;
+            val.forEach(u => {
+              if (u && typeof u === "object" && (u.email || "").toLowerCase() === email) {
+                u.passwordHash = hash; u.password = hash; changed = true; updated = true;
+              }
+            });
+            if (changed) localStorage.setItem(k, JSON.stringify(val));
+          } else if (val && typeof val === "object" && (val.email || "").toLowerCase() === email) {
+            val.passwordHash = hash; val.password = hash;
+            localStorage.setItem(k, JSON.stringify(val));
+            updated = true;
+          }
+        } catch (_) {}
+      }
+      msgEl.textContent = updated
+        ? "تم تحديث كلمة المرور بنجاح! اقفلي النافذة وسجّلي دخول."
+        : "تم التحقق، لكن لم يُعثر على حساب بهذا البريد في التخزين المحلي.";
+    };
+  });
+})();
+</script>
+<script>(function(){const o='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',c='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';function w(i){if(!i||i.dataset.eye)return;i.dataset.eye='1';const d=document.createElement('div');d.style.cssText='position:relative;display:flex;align-items:center;width:100%';i.parentNode.insertBefore(d,i);d.appendChild(i);i.style.paddingLeft=Math.max(parseFloat(getComputedStyle(i).paddingLeft)||12,42)+'px';i.style.width='100%';const b=document.createElement('button');b.type='button';b.innerHTML=o;b.style.cssText='position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;display:inline-flex';b.onclick=()=>{const p=i.type==='password';i.type=p?'text':'password';b.innerHTML=p?c:o;b.style.color=p?'#10b981':'#94a3b8'};d.appendChild(b)}const s=()=>document.querySelectorAll('input[type="password"],input[data-eye="1"]').forEach(w);s();new MutationObserver(s).observe(document.documentElement,{childList:true,subtree:true})})();</script>
+<style id="ak-pdf-style">#ak-pdf-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(8px);direction:rtl}#ak-pdf-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#ak-pdf-btn{cursor:pointer;padding:9px 15px;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);color:#042018;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;border:none;transition:transform .15s ease,filter .15s ease}#ak-pdf-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}#ak-pdf-clear{cursor:pointer;padding:7px 11px;border-radius:9px;background:rgba(148,163,184,.14);color:#e2e8f0;border:1px solid rgba(148,163,184,.25);font-size:12.5px;display:none}#ak-pdf-meta{display:flex;flex-direction:column;gap:2px}#ak-pdf-status{font-size:13px;color:#e2e8f0;font-weight:600}#ak-pdf-sub{font-size:12px;color:#94a3b8}</style><div id="ak-pdf-card"><div id="ak-pdf-left"><label id="ak-pdf-btn" for="ak-pdf-input"><span>📄</span><span>رفع ملف PDF</span></label><input id="ak-pdf-input" type="file" accept=".pdf,application/pdf" style="display:none"><div id="ak-pdf-meta"><span id="ak-pdf-status">جاهز لاستيراد محاضرة PDF</span><span id="ak-pdf-sub">يستخرج النص ويضعه في خانة المذاكرة تلقائيًا</span></div></div><button id="ak-pdf-clear" type="button">مسح</button></div><script id="ak-pdf-script" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>(function(){const inp=document.getElementById("ak-pdf-input"),st=document.getElementById("ak-pdf-status"),sub=document.getElementById("ak-pdf-sub"),clr=document.getElementById("ak-pdf-clear"),card=document.getElementById("ak-pdf-card");if(!inp||!card)return;const ta=document.querySelector("textarea");if(ta&&ta.parentNode){ta.parentNode.insertBefore(card,ta)}if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}function pickTarget(){const all=[...document.querySelectorAll("textarea")];return all.find(el=>el.offsetParent!==null)||all[0]||null}inp.addEventListener("change",async()=>{const f=inp.files&&inp.files[0];if(!f)return;st.textContent="جاري قراءة "+f.name+"...";sub.textContent="يرجى الانتظار قليلاً";try{const buf=await f.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:buf}).promise;let parts=[];for(let p=1;p<=pdf.numPages;p++){st.textContent="جاري استخراج الصفحة "+p+" من "+pdf.numPages+"...";const page=await pdf.getPage(p),c=await page.getTextContent();const line=c.items.map(i=>i.str).join(" ").replace(/\s+/g," ").trim();if(line)parts.push("--- صفحة "+p+" ---\n"+line)}const text=parts.join("\n\n").trim();const target=pickTarget();if(target){target.value=text;target.dispatchEvent(new Event("input",{bubbles:true}));target.dispatchEvent(new Event("change",{bubbles:true}))}st.textContent="تم استخراج "+f.name;sub.textContent=pdf.numPages+" صفحة • "+text.length+" حرف";clr.style.display="inline-flex"}catch(e){st.textContent="تعذر قراءة الملف";sub.textContent="قد يكون PDF عبارة عن صور ممسوحة ضوئيًا";clr.style.display="inline-flex"}});clr.addEventListener("click",()=>{inp.value="";const target=pickTarget();if(target){target.value="";target.dispatchEvent(new Event("input",{bubbles:true}))}st.textContent="جاهز لاستيراد محاضرة PDF";sub.textContent="يستخرج النص ويضعه في خانة المذاكرة تلقائيًا";clr.style.display="none"})})();</script>
+
+
+
+
+<style id="ak-mood-style">#ak-mood-card{display:none;align-items:center;gap:14px;margin:12px 0;padding:14px 16px;border-radius:16px;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.25);direction:rtl}#ak-mood-card.show{display:flex}#ak-mood-emoji{font-size:34px;line-height:1;letter-spacing:2px;white-space:nowrap}#ak-mood-title{font-size:16px;font-weight:800;color:#f8fafc}#ak-mood-sub{font-size:13px;color:#cbd5e1}</style><div id="ak-mood-card" aria-live="polite"><div id="ak-mood-emoji">&#129351;&#127942;</div><div><div id="ak-mood-title">امتياز!</div><div id="ak-mood-sub">مكافأة التميز جاهزة</div></div></div><script id="ak-mood-script">(function(){const card=document.getElementById("ak-mood-card"),emo=document.getElementById("ak-mood-emoji"),title=document.getElementById("ak-mood-title"),sub=document.getElementById("ak-mood-sub");if(!card)return;const tiers=[{min:85,emoji:"\u{1F947}\u{1F3C6}",title:"امتياز! مكافأة مستحقة",sub:"قفلتها صح — شارة تميز ومكافأة فورية.",color:"#10b981"},{min:75,emoji:"\u{1F604}",title:"جيد جدًا! خطوة على القمة",sub:"أداء قوي جدًا، راجع نقطتين بس وتوصل للامتياز.",color:"#38bdf8"},{min:60,emoji:"\u{1F642}",title:"جيد! بداية كويسة",sub:"الأساس تمام، محتاج مراجعة سريعة تثبت المعلومة.",color:"#f59e0b"},{min:-1,emoji:"\u{1F614}",title:"ضعيف! مش نهاية الدنيا",sub:"هنقفلها ونعيد التسميع بهدوء لحد ما تتظبط.",color:"#f43f5e"}];function renderMood(pct){const n=Number(pct);if(Number.isNaN(n))return;const t=tiers.find(x=>n>=x.min)||tiers[tiers.length-1];emo.textContent=t.emoji;title.textContent=t.title;sub.textContent=t.sub+" ("+Math.round(n)+"%)";card.style.borderColor=t.color;card.classList.add("show");}window.AKSetMoodScore=renderMood;window.addEventListener("load",()=>{const m=(document.body.innerText||"").match(/(\d{1,3}(?:\.\d+)?)\s*%/);if(m){const v=parseFloat(m[1]);if(v>=0&&v<=100)renderMood(v);}});})();</script>
+<script id="ak-sw-reg">if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});}</script>
+<!-- AKSUCCESS_PREMIUM_START -->
+<section id="premium-box" dir="rtl" style="margin:20px auto;max-width:960px;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#e2e8f0;">
+  <h3 style="margin:0 0 6px;">الاشتراك السنوي المميز — 150 جنيه</h3>
+  <p id="owner-unlock-btn" style="margin:0 0 10px;font-size:14px;cursor:pointer;">قراءة صوتية للتلخيص + استخراج تلقائي لروابط فيديوهات الشرح • بواسطة Alaa Khaled</p>
+
+  <button type="button" id="reveal-wallet-btn">إظهار رقم فودافون كاش للتحويل</button>
+  <div id="wallet-panel" hidden style="margin-top:8px;">
+    <span>فودافون كاش: <strong id="wallet-number">01068643107</strong></span>
+    <button type="button" id="copy-wallet-btn">نسخ</button>
+  </div>
+
+  <form id="activation-request-form" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="email" name="email" placeholder="بريدك الإلكتروني" required />
+    <input type="text" name="tx_ref" placeholder="رقم عملية التحويل أو اسم المحوِّل" required />
+    <button type="submit">إرسال طلب التفعيل</button>
+  </form>
+
+  <div id="code-verify-box" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="text" id="activation-code" placeholder="أدخل كود التفعيل" />
+    <button type="button" id="verify-code-btn">تفعيل البريميوم</button>
+  </div>
+
+  <div id="premium-tools" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" id="speak-summary-btn">قراءة التلخيص صوتيًا</button>
+    <button type="button" id="extract-videos-btn">استخراج روابط الفيديوهات</button>
+  </div>
+  <ul id="video-links-list" style="margin-top:8px;"></ul>
+  <p id="premium-status" style="margin-top:8px;font-size:13px;"></p>
+</section>
+
+<script>
+(() => {
+  const WALLET_NUMBER = "01068643107";
+  const escHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  let isPremiumActive = false;
+
+  try {
+    const _savedOwner = JSON.parse(localStorage.getItem("aksuccess_owner_state") || "null");
+    if (_savedOwner && _savedOwner.active) {
+      isPremiumActive = true;
+      window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
+    }
+  } catch (e) {}
+
+  function renderPremiumStatus() {
+    const status = document.getElementById("premium-status");
+    if (!status) return;
+    if (window.akIsPremiumUnlocked()) {
+      status.textContent = "الاشتراك السنوي / وضع المالك مفعل — Alaa Khaled";
+    }
+  }
+
+  document.getElementById("reveal-wallet-btn")?.addEventListener("click", () => {
+    const panel = document.getElementById("wallet-panel");
+    if (panel) panel.hidden = false;
+  });
+
+  document.getElementById("copy-wallet-btn")?.addEventListener("click", async () => {
+    try { await navigator.clipboard?.writeText(WALLET_NUMBER); } catch (e) {}
+    const status = document.getElementById("premium-status");
+    if (status) status.textContent = "تم نسخ رقم فودافون كاش.";
+  });
+
+  document.getElementById("activation-request-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const res = await fetch("/api/premium/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const status = document.getElementById("premium-status");
+    if (status) {
+      status.textContent = res.ok
+        ? "تم إرسال طلبك؛ ستصلك رسالة التفعيل بعد مراجعة التحويل."
+        : "تعذر إرسال الطلب، حاول مرة أخرى.";
+    }
+  });
+
+  document.getElementById("verify-code-btn")?.addEventListener("click", async () => {
+    const code = document.getElementById("activation-code")?.value?.trim();
+    const email = document.querySelector('#activation-request-form input[name="email"]')?.value?.trim();
+    const res = await fetch("/api/premium/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, email })
+    });
+    const status = document.getElementById("premium-status");
+    if (res.ok) {
+      isPremiumActive = true;
+      if (status) status.textContent = "تم تفعيل الاشتراك السنوي بنجاح.";
+      renderPremiumStatus();
+    } else if (status) {
+      status.textContent = "كود التفعيل غير صحيح أو مستخدم من قبل.";
+    }
+  });
+
+  window.akIsPremiumUnlocked = function () {
+    if (window.__AKSUCCESS_OWNER_UNLOCKED__ === true) return true;
+    try {
+      const s = JSON.parse(localStorage.getItem("aksuccess_owner_state") || "null");
+      if (s && s.active) return true;
+    } catch (e) {}
+    return Boolean(isPremiumActive);
+  };
+
+  window.speakSummary = function(text) {
+    if (!window.akIsPremiumUnlocked()) return alert("هذه الميزة متاحة في الاشتراك السنوي (150 جنيه).");
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-EG";
+    u.rate = 1.0;
+    window.speechSynthesis.speak(u);
+  };
+
+  window.extractVideoLinks = function(text) {
+    if (!window.akIsPremiumUnlocked()) return [];
+    const matches = (text || "").match(/https?:\/\/[^\s)]+/gi) || [];
+    return [...new Set(matches)].filter(url => /(youtube\.com|youtu\.be|vimeo\.com)/i.test(url));
+  };
+
+  function getStudyText() {
+    const candidates = ["#summary-output", ".summary", "[data-summary]", "textarea"];
+    for (const sel of candidates) {
+      const el = document.querySelector(sel);
+      const val = (el?.value || el?.innerText || "").trim();
+      if (val) return val;
+    }
+    return document.body.innerText;
+  }
+
+  document.getElementById("speak-summary-btn")?.addEventListener("click", () => {
+    window.speakSummary(getStudyText());
+  });
+
+  document.getElementById("extract-videos-btn")?.addEventListener("click", () => {
+    if (!window.akIsPremiumUnlocked()) return alert("هذه الميزة متاحة في الاشتراك السنوي (150 جنيه).");
+    const txt = getStudyText();
+    const links = window.extractVideoLinks(txt);
+    const list = document.getElementById("video-links-list");
+    if (!list) return;
+    if (links.length) {
+      list.innerHTML = links.map(u => `<li><a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer">${escHtml(u)}</a></li>`).join("");
+      return;
+    }
+    const query = (txt || "").replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+    if (!query) {
+      list.innerHTML = "<li>لم يتم العثور على روابط فيديو أو نص للبحث.</li>";
+      return;
+    }
+    const searchUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+    list.innerHTML = `<li>لم توجد روابط مباشرة في النص — <a href="${searchUrl}" target="_blank" rel="noopener noreferrer">بحث في يوتيوب عن: ${escHtml(query)}</a></li>`;
+  });
+
+  const ownerTrigger = document.getElementById("owner-unlock-btn");
+  if (ownerTrigger && !ownerTrigger.dataset.ownerBound) {
+    ownerTrigger.dataset.ownerBound = "1";
+    ownerTrigger.addEventListener("click", async () => {
+      const key = prompt("أدخل مفتاح المالك (Owner Key):");
+      if (!key) return;
+      const res = await fetch("/api/premium/owner-unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner_key: key.trim() })
+      });
+      const status = document.getElementById("premium-status");
+      if (res.ok) {
+        let data = { role: "owner", expires_at: "lifetime" };
+        try { data = await res.json(); } catch (e) {}
+        window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
+        isPremiumActive = true;
+        try {
+          localStorage.setItem("aksuccess_owner_state", JSON.stringify({
+            active: true,
+            role: data.role || "owner",
+            expires_at: data.expires_at || "lifetime"
+          }));
+        } catch (e) {}
+        if (status) status.textContent = "تم تفعيل وضع المالك بنجاح.";
+        window.dispatchEvent(new CustomEvent("aksuccess:owner-unlocked", { detail: data }));
+      } else if (status) {
+        status.textContent = "مفتاح المالك غير صحيح.";
+      }
+    });
+  }
+
+  window.addEventListener("aksuccess:owner-unlocked", function (ev) {
+    isPremiumActive = true;
+    window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
+    try {
+      localStorage.setItem("aksuccess_owner_state", JSON.stringify({
+        active: true,
+        role: (ev && ev.detail && ev.detail.role) || "owner",
+        expires_at: (ev && ev.detail && ev.detail.expires_at) || "lifetime"
+      }));
+    } catch (e) {}
+    renderPremiumStatus();
+    const box = document.getElementById("premium-box");
+    if (box) box.dataset.ownerUnlocked = "1";
+  });
+
+  renderPremiumStatus();
+})();
+</script>
+<!-- AKSUCCESS_PREMIUM_END -->
+</body>
+</html>
+
+
+
+
+
+
+
