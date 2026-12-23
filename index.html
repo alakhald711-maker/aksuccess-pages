@@ -567,18 +567,18 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <script>
 (function () {
   function getCleanSummaryText() {
-    var nodes = Array.from(document.querySelectorAll("#summary-output, #summary, .summary, [data-summary], div, section, article"));
-    var target = nodes.find(function (el) {
-      return el.querySelector && el.querySelector(".badge") && /ملخص/.test(el.textContent || "");
-    }) || document.querySelector("#summary-output, #summary, .summary, [data-summary]");
-
-    var raw = target ? (target.innerText || "") : "";
-    raw = raw
-      .replace(/ملخص ذكي/g, "")
-      .replace(/استماع للملخص صوتيًا|إيقاف الصوت|بحث في يوتيوب/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    return raw.slice(0, 2200);
+    var area = document.getElementById("summaryArea");
+    if (!area) return "";
+    var list = area.querySelector("ul.sum-list");
+    if (list) {
+      var items = Array.from(list.querySelectorAll("li"))
+        .map(function (li) { return (li.innerText || "").trim(); })
+        .filter(Boolean);
+      if (items.length) return items.join(". ");
+    }
+    var clone = area.cloneNode(true);
+    clone.querySelectorAll(".badge, .mut").forEach(function (el) { el.remove(); });
+    return (clone.innerText || "").replace(/\s+/g, " ").trim();
   }
 
   function speakChunks(text, statusEl) {
@@ -588,7 +588,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
     }
     window.speechSynthesis.cancel();
     if (!text) {
-      if (statusEl) statusEl.textContent = "مفيش نص ملخص جاهز للقراءة دلوقتي.";
+      if (statusEl) statusEl.textContent = "اعملي تلخيص الأول وبعدين دوسي استماع.";
       return;
     }
     var parts = text.match(/[^.!?؟\n]+[.!?؟\n]?/g) || [text];
@@ -611,7 +611,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 
     function next() {
       if (idx >= chunks.length) {
-        if (statusEl) statusEl.textContent = "انتهت القراءة الصوتية.";
+        if (statusEl) statusEl.textContent = "انتهت قراءة التلخيص.";
         return;
       }
       var u = new SpeechSynthesisUtterance(chunks[idx++]);
@@ -622,7 +622,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
       u.onerror = next;
       window.speechSynthesis.speak(u);
     }
-    if (statusEl) statusEl.textContent = "جاري قراءة الملخص...";
+    if (statusEl) statusEl.textContent = "جاري قراءة التلخيص فقط...";
     next();
   }
 
@@ -654,6 +654,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <!-- AKSUCCESS_FREE_MEDIA_END -->
 </body>
 </html>
+
 
 
 
