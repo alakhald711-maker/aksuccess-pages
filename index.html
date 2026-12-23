@@ -906,7 +906,75 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
         <div class="mut">تاريخ الإصدار: ${esc(now)} — اختر «Save as PDF» من نافذة الطباعة.</div>
       </div>
       <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script>
-    </body></html>`);
+    <script id="ak-auth-fix">
+(function(){
+  if (window.__akAuthFixBound) return;
+  window.__akAuthFixBound = true;
+
+  const SESSION_KEY = "A.Ksuccess_session_v1";
+  const USERS_KEY   = "A.Ksuccess_users_v1";
+
+  function readUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function saveUsers(u){
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  function findAuthInputs(target){
+    const root = target.closest("form, .modal, .auth-box, .card, section, div") || document;
+    const inputs = [...root.querySelectorAll("input")];
+    const emailEl = inputs.find(i => /email|mail/i.test(i.type + i.name + i.id + (i.placeholder||""))) || inputs[0];
+    const passEl  = inputs.find(i => i.type === "password") || inputs[1];
+    const nameEl  = inputs.find(i => i !== emailEl && i !== passEl && i.type !== "hidden");
+    return {
+      email: (emailEl?.value || "").trim().toLowerCase(),
+      pass:  (passEl?.value  || "").trim(),
+      name:  (nameEl?.value  || "").trim()
+    };
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button, a, input[type='submit']");
+    if (!btn) return;
+    const txt = (btn.innerText || btn.value || "").trim();
+    const isLogin  = /^(تسجيل الدخول|دخول|login)$/i.test(txt);
+    const isSignup = /^(حساب جديد|إنشاء حساب|تسجيل|signup|register)$/i.test(txt);
+    const isCont   = /^(متابعة|استمرار|continue)$/i.test(txt);
+
+    if (!isLogin && !isSignup && !isCont) return;
+
+    // لو الكود الأصلي فتح الجلسة فعلاً، سيبه؛ وإلا نفّذ الـ fallback
+    const beforeSession = localStorage.getItem(SESSION_KEY);
+    setTimeout(() => {
+      const afterSession = localStorage.getItem(SESSION_KEY);
+      if (afterSession && afterSession !== beforeSession) return;
+
+      const { email, pass, name } = findAuthInputs(btn);
+      const users = readUsers();
+      const id = email || ("user_" + Date.now());
+
+      if (isSignup) {
+        if (!email && !name) return;
+        users[id] = { email: email || id, name: name || email.split("@")[0] || "طالب", pass };
+        saveUsers(users);
+      } else if (isLogin && email && users[id] && users[id].pass && pass && users[id].pass !== pass) {
+        alert("كلمة المرور غير صحيحة.");
+        return;
+      } else if (!users[id]) {
+        users[id] = { email: email || id, name: name || (email ? email.split("@")[0] : "طالب"), pass };
+        saveUsers(users);
+      }
+
+      const sessionObj = { email: users[id].email, name: users[id].name, loggedInAt: Date.now() };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+      localStorage.removeItem("aksuccess_owner_state");
+      location.reload();
+    }, 120);
+  }, true);
+})();
+</script>
+</body></html>`);
     win.document.close();
   }
 
@@ -919,8 +987,77 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
   }, true);
 })();
 </script>
+<script id="ak-auth-fix">
+(function(){
+  if (window.__akAuthFixBound) return;
+  window.__akAuthFixBound = true;
+
+  const SESSION_KEY = "A.Ksuccess_session_v1";
+  const USERS_KEY   = "A.Ksuccess_users_v1";
+
+  function readUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function saveUsers(u){
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  function findAuthInputs(target){
+    const root = target.closest("form, .modal, .auth-box, .card, section, div") || document;
+    const inputs = [...root.querySelectorAll("input")];
+    const emailEl = inputs.find(i => /email|mail/i.test(i.type + i.name + i.id + (i.placeholder||""))) || inputs[0];
+    const passEl  = inputs.find(i => i.type === "password") || inputs[1];
+    const nameEl  = inputs.find(i => i !== emailEl && i !== passEl && i.type !== "hidden");
+    return {
+      email: (emailEl?.value || "").trim().toLowerCase(),
+      pass:  (passEl?.value  || "").trim(),
+      name:  (nameEl?.value  || "").trim()
+    };
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button, a, input[type='submit']");
+    if (!btn) return;
+    const txt = (btn.innerText || btn.value || "").trim();
+    const isLogin  = /^(تسجيل الدخول|دخول|login)$/i.test(txt);
+    const isSignup = /^(حساب جديد|إنشاء حساب|تسجيل|signup|register)$/i.test(txt);
+    const isCont   = /^(متابعة|استمرار|continue)$/i.test(txt);
+
+    if (!isLogin && !isSignup && !isCont) return;
+
+    // لو الكود الأصلي فتح الجلسة فعلاً، سيبه؛ وإلا نفّذ الـ fallback
+    const beforeSession = localStorage.getItem(SESSION_KEY);
+    setTimeout(() => {
+      const afterSession = localStorage.getItem(SESSION_KEY);
+      if (afterSession && afterSession !== beforeSession) return;
+
+      const { email, pass, name } = findAuthInputs(btn);
+      const users = readUsers();
+      const id = email || ("user_" + Date.now());
+
+      if (isSignup) {
+        if (!email && !name) return;
+        users[id] = { email: email || id, name: name || email.split("@")[0] || "طالب", pass };
+        saveUsers(users);
+      } else if (isLogin && email && users[id] && users[id].pass && pass && users[id].pass !== pass) {
+        alert("كلمة المرور غير صحيحة.");
+        return;
+      } else if (!users[id]) {
+        users[id] = { email: email || id, name: name || (email ? email.split("@")[0] : "طالب"), pass };
+        saveUsers(users);
+      }
+
+      const sessionObj = { email: users[id].email, name: users[id].name, loggedInAt: Date.now() };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+      localStorage.removeItem("aksuccess_owner_state");
+      location.reload();
+    }, 120);
+  }, true);
+})();
+</script>
 </body>
 </html>
+
 
 
 
