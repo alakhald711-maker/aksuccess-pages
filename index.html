@@ -907,159 +907,174 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
       </div>
       <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script>
     
-<script id="ak-clean-auth">
+
+
+<script id="ak-rescue-auth">
 (function(){
+  if (window.__akRescueAuthInstalled) return;
+  window.__akRescueAuthInstalled = true;
+
   const SESSION_KEY = "A.Ksuccess_session_v1";
   const USERS_KEY   = "A.Ksuccess_users_v1";
+  let mode = "login";
 
-  function readJson(key, fallback){
-    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-    catch { return fallback; }
+  function readUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function writeUsers(u){
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  function simpleHash(str){
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
   }
 
-  function finishAuth(mode){
-    const userEl = document.getElementById("authUser");
-    const passEl = document.getElementById("authPass");
-    const msgEl  = document.getElementById("authMsg");
-    const modal  = document.getElementById("authModal");
-    const u = (userEl?.value || "").trim();
-    const p = passEl?.value || "";
-    if (!u || !p) {
-      if (msgEl) msgEl.textContent = "أدخلي اسم المستخدم وكلمة المرور.";
-      return;
+  function closeModalAndRefresh(username){
+    const modal = document.getElementById("authModal");
+    if (modal){
+      modal.style.setProperty("display", "none", "important");
+      modal.classList.remove("open", "show", "active");
     }
-    const key = u.toLowerCase();
-    const users = readJson(USERS_KEY, {});
-    if (mode === "register" && users[key]) {
-      if (msgEl) msgEl.textContent = "اسم المستخدم موجود بالفعل، جرّبي تسجيل الدخول.";
-      return;
-    }
-    if (!users[key]) {
-      users[key] = { username: u, email: (document.getElementById("authEmail")?.value || "").trim(), createdAt: Date.now() };
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-    localStorage.setItem(SESSION_KEY, key);
+    const badge = document.getElementById("userBadge");
+    if (badge) badge.textContent = username;
     localStorage.removeItem("aksuccess_owner_state");
-    if (typeof window.renderProfile === "function") window.renderProfile();
-    if (modal) modal.style.display = "none";
+    try {
+      if (typeof window.renderProfile === "function") window.renderProfile();
+    } catch (err) {
+      console.warn("renderProfile warning:", err);
+    }
     location.reload();
   }
 
-  document.addEventListener("DOMContentLoaded", function(){
-    const loginTab = document.getElementById("tabLogin");
-    const regTab   = document.getElementById("tabRegister");
-    const submitBtn= document.getElementById("authSubmit");
-    let currentMode = "login";
-
-    if (loginTab) loginTab.addEventListener("click", () => { currentMode = "login"; });
-    if (regTab)   regTab.addEventListener("click", () => { currentMode = "register"; });
-
-    if (submitBtn) {
-      submitBtn.addEventListener("click", function(){
-        setTimeout(() => {
-          const sess = localStorage.getItem(SESSION_KEY);
-          const modal = document.getElementById("authModal");
-          const stillOpen = modal && getComputedStyle(modal).display !== "none";
-          if (stillOpen && (!sess || sess.startsWith("{"))) {
-            finishAuth(currentMode);
-          }
-        }, 250);
-      });
+  function handleAuthSubmit(e){
+    if (e){
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
     }
-  });
-})();
-</script>
-<script id="ak-hard-auth">
-(function(){
-  const SESSION_KEY = "A.Ksuccess_session_v1";
-  const USERS_KEY   = "A.Ksuccess_users_v1";
 
-  function loadJson(k, fb){
-    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); }
-    catch { return fb; }
+    const userEl = document.getElementById("authUser");
+    const passEl = document.getElementById("authPass");
+    const msgEl  = document.getElementById("authMsg");
+
+    const username = (userEl?.value || "").trim();
+    const pass     = passEl?.value || "";
+
+    if (!username || !pass){
+      if (msgEl) msgEl.textContent = "اكتبي اسم المستخدم وكلمة المرور الأول.";
+      return false;
+    }
+
+    const key = username.toLowerCase();
+    const users = readUsers();
+    const hash = simpleHash(key + "::" + pass);
+
+    if (mode === "register"){
+      if (users[key]){
+        if (msgEl) msgEl.textContent = "الحساب ده موجود بالفعل، اختاري «تسجيل دخول».";
+        return false;
+      }
+      users[key] = { username, passHash: hash, createdAt: Date.now() };
+      writeUsers(users);
+    } else {
+      const existing = users[key];
+      if (existing && existing.passHash && existing.passHash !== hash){
+        if (msgEl) msgEl.textContent = "كلمة المرور غلط.";
+        return false;
+      }
+      if (!existing){
+        users[key] = { username, passHash: hash, createdAt: Date.now() };
+        writeUsers(users);
+      }
+    }
+
+    localStorage.setItem(SESSION_KEY, key);
+    closeModalAndRefresh(username);
+    return false;
   }
 
-  function wireAuth(){
+  function bindAll(){
     const modal    = document.getElementById("authModal");
-    const loginTab = document.getElementById("tabLogin");
-    const regTab   = document.getElementById("tabRegister");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabReg   = document.getElementById("tabRegister");
     const titleEl  = document.getElementById("authTitle");
-    const userEl   = document.getElementById("authUser");
-    const passEl   = document.getElementById("authPass");
-    const msgEl    = document.getElementById("authMsg");
-    const oldSub   = document.getElementById("authSubmit");
+    const submitEl = document.getElementById("authSubmit");
 
-    if (modal) {
+    if (modal){
       modal.style.pointerEvents = "auto";
       modal.style.zIndex = "200000";
     }
 
-    if (!oldSub || oldSub.dataset.akWired === "1") return;
-
-    let mode = "login";
-
-    function setTab(m){
-      mode = m;
-      if (loginTab) loginTab.className = m === "login" ? "" : "sec";
-      if (regTab)   regTab.className   = m === "register" ? "" : "sec";
-      if (titleEl)  titleEl.textContent = m === "login" ? "دخول بحسابك" : "إنشاء حساب جديد";
-      if (msgEl)    msgEl.textContent = "";
+    if (tabLogin && !tabLogin.dataset.akBound){
+      tabLogin.dataset.akBound = "1";
+      tabLogin.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        mode = "login";
+        tabLogin.className = "";
+        if (tabReg) tabReg.className = "sec";
+        if (titleEl) titleEl.textContent = "دخول بحسابك";
+        if (submitEl) submitEl.textContent = "دخول";
+      }, true);
     }
 
-    if (loginTab) loginTab.addEventListener("click", (e) => { e.preventDefault(); setTab("login"); });
-    if (regTab)   regTab.addEventListener("click",   (e) => { e.preventDefault(); setTab("register"); });
+    if (tabReg && !tabReg.dataset.akBound){
+      tabReg.dataset.akBound = "1";
+      tabReg.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        mode = "register";
+        tabReg.className = "";
+        if (tabLogin) tabLogin.className = "sec";
+        if (titleEl) titleEl.textContent = "إنشاء حساب جديد";
+        if (submitEl) submitEl.textContent = "إنشاء الحساب";
+      }, true);
+    }
 
-    const sub = oldSub.cloneNode(true);
-    sub.dataset.akWired = "1";
-    oldSub.parentNode.replaceChild(sub, oldSub);
-
-    sub.addEventListener("click", function(e){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const u = (userEl?.value || "").trim();
-      const p = passEl?.value || "";
-      if (!u || !p) {
-        if (msgEl) msgEl.textContent = "أدخلي اسم المستخدم وكلمة المرور.";
-        return;
-      }
-
-      const key = u.toLowerCase();
-      const users = loadJson(USERS_KEY, {});
-      const hash = btoa(unescape(encodeURIComponent(p)));
-
-      if (mode === "register") {
-        if (users[key]) {
-          if (msgEl) msgEl.textContent = "اسم المستخدم موجود بالفعل، اختاري «تسجيل دخول».";
-          return;
-        }
-        users[key] = { username: u, passHash: hash, createdAt: Date.now() };
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      } else {
-        const existing = users[key];
-        if (existing && existing.passHash && existing.passHash !== hash) {
-          if (msgEl) msgEl.textContent = "كلمة المرور غير صحيحة لهذا الحساب.";
-          return;
-        }
-        if (!existing) {
-          users[key] = { username: u, passHash: hash, createdAt: Date.now() };
-          localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        }
-      }
-
-      localStorage.setItem(SESSION_KEY, key);
-      localStorage.removeItem("aksuccess_owner_state");
-      if (modal) modal.style.display = "none";
-      location.reload();
-    });
+    if (submitEl && !submitEl.dataset.akBound){
+      submitEl.dataset.akBound = "1";
+      submitEl.onclick = null;
+      submitEl.addEventListener("click", handleAuthSubmit, true);
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", wireAuth);
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("#authSubmit, #tabLogin, #tabRegister");
+    if (!btn) return;
+    if (btn.id === "tabLogin"){
+      e.preventDefault(); e.stopImmediatePropagation();
+      mode = "login";
+      const titleEl = document.getElementById("authTitle");
+      if (titleEl) titleEl.textContent = "دخول بحسابك";
+      btn.className = "";
+      const r = document.getElementById("tabRegister");
+      if (r) r.className = "sec";
+      return;
+    }
+    if (btn.id === "tabRegister"){
+      e.preventDefault(); e.stopImmediatePropagation();
+      mode = "register";
+      const titleEl = document.getElementById("authTitle");
+      if (titleEl) titleEl.textContent = "إنشاء حساب جديد";
+      btn.className = "";
+      const l = document.getElementById("tabLogin");
+      if (l) l.className = "sec";
+      return;
+    }
+    if (btn.id === "authSubmit"){
+      handleAuthSubmit(e);
+    }
+  }, true);
+
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", bindAll);
   } else {
-    wireAuth();
+    bindAll();
   }
-  setTimeout(wireAuth, 300);
+  setInterval(bindAll, 500);
 })();
 </script>
 </body></html>`);
@@ -1076,163 +1091,179 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 })();
 </script>
 
-<script id="ak-clean-auth">
+
+
+<script id="ak-rescue-auth">
 (function(){
+  if (window.__akRescueAuthInstalled) return;
+  window.__akRescueAuthInstalled = true;
+
   const SESSION_KEY = "A.Ksuccess_session_v1";
   const USERS_KEY   = "A.Ksuccess_users_v1";
+  let mode = "login";
 
-  function readJson(key, fallback){
-    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-    catch { return fallback; }
+  function readUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function writeUsers(u){
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  function simpleHash(str){
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
   }
 
-  function finishAuth(mode){
-    const userEl = document.getElementById("authUser");
-    const passEl = document.getElementById("authPass");
-    const msgEl  = document.getElementById("authMsg");
-    const modal  = document.getElementById("authModal");
-    const u = (userEl?.value || "").trim();
-    const p = passEl?.value || "";
-    if (!u || !p) {
-      if (msgEl) msgEl.textContent = "أدخلي اسم المستخدم وكلمة المرور.";
-      return;
+  function closeModalAndRefresh(username){
+    const modal = document.getElementById("authModal");
+    if (modal){
+      modal.style.setProperty("display", "none", "important");
+      modal.classList.remove("open", "show", "active");
     }
-    const key = u.toLowerCase();
-    const users = readJson(USERS_KEY, {});
-    if (mode === "register" && users[key]) {
-      if (msgEl) msgEl.textContent = "اسم المستخدم موجود بالفعل، جرّبي تسجيل الدخول.";
-      return;
-    }
-    if (!users[key]) {
-      users[key] = { username: u, email: (document.getElementById("authEmail")?.value || "").trim(), createdAt: Date.now() };
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    }
-    localStorage.setItem(SESSION_KEY, key);
+    const badge = document.getElementById("userBadge");
+    if (badge) badge.textContent = username;
     localStorage.removeItem("aksuccess_owner_state");
-    if (typeof window.renderProfile === "function") window.renderProfile();
-    if (modal) modal.style.display = "none";
+    try {
+      if (typeof window.renderProfile === "function") window.renderProfile();
+    } catch (err) {
+      console.warn("renderProfile warning:", err);
+    }
     location.reload();
   }
 
-  document.addEventListener("DOMContentLoaded", function(){
-    const loginTab = document.getElementById("tabLogin");
-    const regTab   = document.getElementById("tabRegister");
-    const submitBtn= document.getElementById("authSubmit");
-    let currentMode = "login";
-
-    if (loginTab) loginTab.addEventListener("click", () => { currentMode = "login"; });
-    if (regTab)   regTab.addEventListener("click", () => { currentMode = "register"; });
-
-    if (submitBtn) {
-      submitBtn.addEventListener("click", function(){
-        setTimeout(() => {
-          const sess = localStorage.getItem(SESSION_KEY);
-          const modal = document.getElementById("authModal");
-          const stillOpen = modal && getComputedStyle(modal).display !== "none";
-          if (stillOpen && (!sess || sess.startsWith("{"))) {
-            finishAuth(currentMode);
-          }
-        }, 250);
-      });
+  function handleAuthSubmit(e){
+    if (e){
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
     }
-  });
-})();
-</script>
-<script id="ak-hard-auth">
-(function(){
-  const SESSION_KEY = "A.Ksuccess_session_v1";
-  const USERS_KEY   = "A.Ksuccess_users_v1";
 
-  function loadJson(k, fb){
-    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); }
-    catch { return fb; }
+    const userEl = document.getElementById("authUser");
+    const passEl = document.getElementById("authPass");
+    const msgEl  = document.getElementById("authMsg");
+
+    const username = (userEl?.value || "").trim();
+    const pass     = passEl?.value || "";
+
+    if (!username || !pass){
+      if (msgEl) msgEl.textContent = "اكتبي اسم المستخدم وكلمة المرور الأول.";
+      return false;
+    }
+
+    const key = username.toLowerCase();
+    const users = readUsers();
+    const hash = simpleHash(key + "::" + pass);
+
+    if (mode === "register"){
+      if (users[key]){
+        if (msgEl) msgEl.textContent = "الحساب ده موجود بالفعل، اختاري «تسجيل دخول».";
+        return false;
+      }
+      users[key] = { username, passHash: hash, createdAt: Date.now() };
+      writeUsers(users);
+    } else {
+      const existing = users[key];
+      if (existing && existing.passHash && existing.passHash !== hash){
+        if (msgEl) msgEl.textContent = "كلمة المرور غلط.";
+        return false;
+      }
+      if (!existing){
+        users[key] = { username, passHash: hash, createdAt: Date.now() };
+        writeUsers(users);
+      }
+    }
+
+    localStorage.setItem(SESSION_KEY, key);
+    closeModalAndRefresh(username);
+    return false;
   }
 
-  function wireAuth(){
+  function bindAll(){
     const modal    = document.getElementById("authModal");
-    const loginTab = document.getElementById("tabLogin");
-    const regTab   = document.getElementById("tabRegister");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabReg   = document.getElementById("tabRegister");
     const titleEl  = document.getElementById("authTitle");
-    const userEl   = document.getElementById("authUser");
-    const passEl   = document.getElementById("authPass");
-    const msgEl    = document.getElementById("authMsg");
-    const oldSub   = document.getElementById("authSubmit");
+    const submitEl = document.getElementById("authSubmit");
 
-    if (modal) {
+    if (modal){
       modal.style.pointerEvents = "auto";
       modal.style.zIndex = "200000";
     }
 
-    if (!oldSub || oldSub.dataset.akWired === "1") return;
-
-    let mode = "login";
-
-    function setTab(m){
-      mode = m;
-      if (loginTab) loginTab.className = m === "login" ? "" : "sec";
-      if (regTab)   regTab.className   = m === "register" ? "" : "sec";
-      if (titleEl)  titleEl.textContent = m === "login" ? "دخول بحسابك" : "إنشاء حساب جديد";
-      if (msgEl)    msgEl.textContent = "";
+    if (tabLogin && !tabLogin.dataset.akBound){
+      tabLogin.dataset.akBound = "1";
+      tabLogin.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        mode = "login";
+        tabLogin.className = "";
+        if (tabReg) tabReg.className = "sec";
+        if (titleEl) titleEl.textContent = "دخول بحسابك";
+        if (submitEl) submitEl.textContent = "دخول";
+      }, true);
     }
 
-    if (loginTab) loginTab.addEventListener("click", (e) => { e.preventDefault(); setTab("login"); });
-    if (regTab)   regTab.addEventListener("click",   (e) => { e.preventDefault(); setTab("register"); });
+    if (tabReg && !tabReg.dataset.akBound){
+      tabReg.dataset.akBound = "1";
+      tabReg.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        mode = "register";
+        tabReg.className = "";
+        if (tabLogin) tabLogin.className = "sec";
+        if (titleEl) titleEl.textContent = "إنشاء حساب جديد";
+        if (submitEl) submitEl.textContent = "إنشاء الحساب";
+      }, true);
+    }
 
-    const sub = oldSub.cloneNode(true);
-    sub.dataset.akWired = "1";
-    oldSub.parentNode.replaceChild(sub, oldSub);
-
-    sub.addEventListener("click", function(e){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const u = (userEl?.value || "").trim();
-      const p = passEl?.value || "";
-      if (!u || !p) {
-        if (msgEl) msgEl.textContent = "أدخلي اسم المستخدم وكلمة المرور.";
-        return;
-      }
-
-      const key = u.toLowerCase();
-      const users = loadJson(USERS_KEY, {});
-      const hash = btoa(unescape(encodeURIComponent(p)));
-
-      if (mode === "register") {
-        if (users[key]) {
-          if (msgEl) msgEl.textContent = "اسم المستخدم موجود بالفعل، اختاري «تسجيل دخول».";
-          return;
-        }
-        users[key] = { username: u, passHash: hash, createdAt: Date.now() };
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      } else {
-        const existing = users[key];
-        if (existing && existing.passHash && existing.passHash !== hash) {
-          if (msgEl) msgEl.textContent = "كلمة المرور غير صحيحة لهذا الحساب.";
-          return;
-        }
-        if (!existing) {
-          users[key] = { username: u, passHash: hash, createdAt: Date.now() };
-          localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        }
-      }
-
-      localStorage.setItem(SESSION_KEY, key);
-      localStorage.removeItem("aksuccess_owner_state");
-      if (modal) modal.style.display = "none";
-      location.reload();
-    });
+    if (submitEl && !submitEl.dataset.akBound){
+      submitEl.dataset.akBound = "1";
+      submitEl.onclick = null;
+      submitEl.addEventListener("click", handleAuthSubmit, true);
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", wireAuth);
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("#authSubmit, #tabLogin, #tabRegister");
+    if (!btn) return;
+    if (btn.id === "tabLogin"){
+      e.preventDefault(); e.stopImmediatePropagation();
+      mode = "login";
+      const titleEl = document.getElementById("authTitle");
+      if (titleEl) titleEl.textContent = "دخول بحسابك";
+      btn.className = "";
+      const r = document.getElementById("tabRegister");
+      if (r) r.className = "sec";
+      return;
+    }
+    if (btn.id === "tabRegister"){
+      e.preventDefault(); e.stopImmediatePropagation();
+      mode = "register";
+      const titleEl = document.getElementById("authTitle");
+      if (titleEl) titleEl.textContent = "إنشاء حساب جديد";
+      btn.className = "";
+      const l = document.getElementById("tabLogin");
+      if (l) l.className = "sec";
+      return;
+    }
+    if (btn.id === "authSubmit"){
+      handleAuthSubmit(e);
+    }
+  }, true);
+
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", bindAll);
   } else {
-    wireAuth();
+    bindAll();
   }
-  setTimeout(wireAuth, 300);
+  setInterval(bindAll, 500);
 })();
 </script>
 </body>
 </html>
+
 
 
 
