@@ -554,108 +554,206 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 
 <style id="ak-mood-style">#ak-mood-card{display:none;align-items:center;gap:14px;margin:12px 0;padding:14px 16px;border-radius:16px;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.25);direction:rtl}#ak-mood-card.show{display:flex}#ak-mood-emoji{font-size:34px;line-height:1;letter-spacing:2px;white-space:nowrap}#ak-mood-title{font-size:16px;font-weight:800;color:#f8fafc}#ak-mood-sub{font-size:13px;color:#cbd5e1}</style><div id="ak-mood-card" aria-live="polite"><div id="ak-mood-emoji">&#129351;&#127942;</div><div><div id="ak-mood-title">امتياز!</div><div id="ak-mood-sub">مكافأة التميز جاهزة</div></div></div><script id="ak-mood-script">(function(){const card=document.getElementById("ak-mood-card"),emo=document.getElementById("ak-mood-emoji"),title=document.getElementById("ak-mood-title"),sub=document.getElementById("ak-mood-sub");if(!card)return;const tiers=[{min:85,emoji:"\u{1F947}\u{1F3C6}",title:"امتياز! مكافأة مستحقة",sub:"قفلتها صح — شارة تميز ومكافأة فورية.",color:"#10b981"},{min:75,emoji:"\u{1F604}",title:"جيد جدًا! خطوة على القمة",sub:"أداء قوي جدًا، راجع نقطتين بس وتوصل للامتياز.",color:"#38bdf8"},{min:60,emoji:"\u{1F642}",title:"جيد! بداية كويسة",sub:"الأساس تمام، محتاج مراجعة سريعة تثبت المعلومة.",color:"#f59e0b"},{min:-1,emoji:"\u{1F614}",title:"ضعيف! مش نهاية الدنيا",sub:"هنقفلها ونعيد التسميع بهدوء لحد ما تتظبط.",color:"#f43f5e"}];function renderMood(pct){const n=Number(pct);if(Number.isNaN(n))return;const t=tiers.find(x=>n>=x.min)||tiers[tiers.length-1];emo.textContent=t.emoji;title.textContent=t.title;sub.textContent=t.sub+" ("+Math.round(n)+"%)";card.style.borderColor=t.color;card.classList.add("show");}window.AKSetMoodScore=renderMood;window.addEventListener("load",()=>{const m=(document.body.innerText||"").match(/(\d{1,3}(?:\.\d+)?)\s*%/);if(m){const v=parseFloat(m[1]);if(v>=0&&v<=100)renderMood(v);}});})();</script>
 <script id="ak-sw-reg">if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});}</script>
+<!-- AKSUCCESS_PREMIUM_START -->
+<section id="premium-box" style="display:none;" dir="rtl" style="margin:20px auto;max-width:960px;padding:16px;border:1px solid #334155;border-radius:12px;background:#0f172a;color:#e2e8f0;">
+  <h3 style="margin:0 0 6px;">الاشتراك السنوي المميز — 150 جنيه</h3>
+  <p id="owner-unlock-btn" style="margin:0 0 10px;font-size:14px;cursor:pointer;">قراءة صوتية للتلخيص + استخراج تلقائي لروابط فيديوهات الشرح • بواسطة Alaa Khaled</p>
 
-<!-- AKSUCCESS_FREE_MEDIA_START -->
-<section id="free-media-box" dir="rtl" style="margin:16px auto;max-width:720px;padding:14px;border:1px solid #334155;border-radius:12px;">
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-    <button type="button" id="ak-speak-btn">استماع للملخص صوتيًا</button>
-    <button type="button" id="ak-stop-btn">إيقاف الصوت</button>
-    <button type="button" id="ak-yt-btn">بحث في يوتيوب</button>
+  <button type="button" id="reveal-wallet-btn">إظهار رقم فودافون كاش للتحويل</button>
+  <div id="wallet-panel" hidden style="margin-top:8px;">
+    <span>فودافون كاش: <strong id="wallet-number">01068643107</strong></span>
+    <button type="button" id="copy-wallet-btn">نسخ</button>
   </div>
-  <p id="ak-media-status" style="margin:8px 0 0;font-size:13px;">القراءة الصوتية وروابط يوتيوب متاحة مجانًا.</p>
+
+  <form id="activation-request-form" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="email" name="email" placeholder="بريدك الإلكتروني" required />
+    <input type="text" name="tx_ref" placeholder="رقم عملية التحويل أو اسم المحوِّل" required />
+    <button type="submit">إرسال طلب التفعيل</button>
+  </form>
+
+  <div id="code-verify-box" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="text" id="activation-code" placeholder="أدخل كود التفعيل" />
+    <button type="button" id="verify-code-btn">تفعيل البريميوم</button>
+  </div>
+
+  <div id="premium-tools" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" id="speak-summary-btn">قراءة التلخيص صوتيًا</button>
+    <button type="button" id="extract-videos-btn">استخراج روابط الفيديوهات</button>
+  </div>
+  <ul id="video-links-list" style="margin-top:8px;"></ul>
+  <p id="premium-status" style="margin-top:8px;font-size:13px;"></p>
 </section>
+
 <script>
-(function () {
-  function getCleanSummaryText() {
-    var area = document.getElementById("summaryArea");
-    if (!area) return "";
-    var list = area.querySelector("ul.sum-list");
-    if (list) {
-      var items = Array.from(list.querySelectorAll("li"))
-        .map(function (li) { return (li.innerText || "").trim(); })
-        .filter(Boolean);
-      if (items.length) return items.join(". ");
+(() => {
+  const WALLET_NUMBER = "01068643107";
+  const escHtml = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  let isPremiumActive = false;
+
+  try {
+    const _savedOwner = JSON.parse(localStorage.getItem("aksuccess_owner_state") || "null");
+    if (_savedOwner && _savedOwner.active) {
+      isPremiumActive = true;
+      window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
     }
-    var clone = area.cloneNode(true);
-    clone.querySelectorAll(".badge, .mut").forEach(function (el) { el.remove(); });
-    return (clone.innerText || "").replace(/\s+/g, " ").trim();
+  } catch (e) {}
+
+  function renderPremiumStatus() {
+    const status = document.getElementById("premium-status");
+    if (!status) return;
+    if (window.akIsPremiumUnlocked()) {
+      status.textContent = "الوضع المجاني مفعل — Alaa Khaled";
+    }
   }
 
-  function speakChunks(text, statusEl) {
-    if (!("speechSynthesis" in window)) {
-      if (statusEl) statusEl.textContent = "المتصفح لا يدعم القراءة الصوتية.";
-      return;
+  document.getElementById("reveal-wallet-btn")?.addEventListener("click", () => {
+    const panel = document.getElementById("wallet-panel");
+    if (panel) panel.hidden = false;
+  });
+
+  document.getElementById("copy-wallet-btn")?.addEventListener("click", async () => {
+    try { await navigator.clipboard?.writeText(WALLET_NUMBER); } catch (e) {}
+    const status = document.getElementById("premium-status");
+    if (status) status.textContent = "تم نسخ رقم فودافون كاش.";
+  });
+
+  document.getElementById("activation-request-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const res = await fetch("/api/premium/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const status = document.getElementById("premium-status");
+    if (status) {
+      status.textContent = res.ok
+        ? "تم إرسال طلبك؛ ستصلك رسالة التفعيل بعد مراجعة التحويل."
+        : "تعذر إرسال الطلب، حاول مرة أخرى.";
     }
+  });
+
+  document.getElementById("verify-code-btn")?.addEventListener("click", async () => {
+    const code = document.getElementById("activation-code")?.value?.trim();
+    const email = document.querySelector('#activation-request-form input[name="email"]')?.value?.trim();
+    const res = await fetch("/api/premium/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, email })
+    });
+    const status = document.getElementById("premium-status");
+    if (res.ok) {
+      isPremiumActive = true;
+      if (status) status.textContent = "تم تفعيل الاشتراك السنوي بنجاح.";
+      renderPremiumStatus();
+    } else if (status) {
+      status.textContent = "كود التفعيل غير صحيح أو مستخدم من قبل.";
+    }
+  });
+
+  window.akIsPremiumUnlocked = function () { return true; };
+
+  window.speakSummary = function(text) {
+    if (!window.akIsPremiumUnlocked()) return alert("هذه الميزة متاحة في الاشتراك السنوي (150 جنيه).");
+    if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    if (!text) {
-      if (statusEl) statusEl.textContent = "اعملي تلخيص الأول وبعدين دوسي استماع.";
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-EG";
+    u.rate = 1.0;
+    window.speechSynthesis.speak(u);
+  };
+
+  window.extractVideoLinks = function(text) {
+    const matches = (text || "").match(/https?:\/\/[^\s)]+/gi) || [];
+    return [...new Set(matches)].filter(url => /(youtube\.com|youtu\.be|vimeo\.com)/i.test(url));
+  };
+
+  function getStudyText() {
+    const candidates = ["#summary-output", ".summary", "[data-summary]", "textarea"];
+    for (const sel of candidates) {
+      const el = document.querySelector(sel);
+      const val = (el?.value || el?.innerText || "").trim();
+      if (val) return val;
+    }
+    return document.body.innerText;
+  }
+
+  document.getElementById("speak-summary-btn")?.addEventListener("click", () => {
+    window.speakSummary(getStudyText());
+  });
+
+  document.getElementById("extract-videos-btn")?.addEventListener("click", () => {
+    if (!window.akIsPremiumUnlocked()) return alert("هذه الميزة متاحة في الاشتراك السنوي (150 جنيه).");
+    const txt = getStudyText();
+    const links = window.extractVideoLinks(txt);
+    const list = document.getElementById("video-links-list");
+    if (!list) return;
+    if (links.length) {
+      list.innerHTML = links.map(u => `<li><a href="${escHtml(u)}" target="_blank" rel="noopener noreferrer">${escHtml(u)}</a></li>`).join("");
       return;
     }
-    var parts = text.match(/[^.!?؟\n]+[.!?؟\n]?/g) || [text];
-    var chunks = [];
-    var current = "";
-    for (var i = 0; i < parts.length; i++) {
-      var part = parts[i];
-      if ((current + " " + part).trim().length > 260) {
-        if (current.trim()) chunks.push(current.trim());
-        current = part;
-      } else {
-        current += " " + part;
-      }
+    const query = (txt || "").replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+    if (!query) {
+      list.innerHTML = "<li>لم يتم العثور على روابط فيديو أو نص للبحث.</li>";
+      return;
     }
-    if (current.trim()) chunks.push(current.trim());
+    const searchUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+    list.innerHTML = `<li>لم توجد روابط مباشرة في النص — <a href="${searchUrl}" target="_blank" rel="noopener noreferrer">بحث في يوتيوب عن: ${escHtml(query)}</a></li>`;
+  });
 
-    var idx = 0;
-    var voices = window.speechSynthesis.getVoices();
-    var arVoice = voices.find(function (v) { return /ar/i.test(v.lang); });
-
-    function next() {
-      if (idx >= chunks.length) {
-        if (statusEl) statusEl.textContent = "انتهت قراءة التلخيص.";
-        return;
+  const ownerTrigger = document.getElementById("owner-unlock-btn");
+  if (ownerTrigger && !ownerTrigger.dataset.ownerBound) {
+    ownerTrigger.dataset.ownerBound = "1";
+    ownerTrigger.addEventListener("click", async () => {
+      const key = prompt("أدخل مفتاح المالك (Owner Key):");
+      if (!key) return;
+      const res = await fetch("/api/premium/owner-unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner_key: key.trim() })
+      });
+      const status = document.getElementById("premium-status");
+      if (res.ok) {
+        let data = { role: "owner", expires_at: "lifetime" };
+        try { data = await res.json(); } catch (e) {}
+        window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
+        isPremiumActive = true;
+        try {
+          localStorage.setItem("aksuccess_owner_state", JSON.stringify({
+            active: true,
+            role: data.role || "owner",
+            expires_at: data.expires_at || "lifetime"
+          }));
+        } catch (e) {}
+        if (status) status.textContent = "تم تفعيل وضع المالك بنجاح.";
+        window.dispatchEvent(new CustomEvent("aksuccess:owner-unlocked", { detail: data }));
+      } else if (status) {
+        status.textContent = "مفتاح المالك غير صحيح.";
       }
-      var u = new SpeechSynthesisUtterance(chunks[idx++]);
-      u.lang = "ar-SA";
-      if (arVoice) u.voice = arVoice;
-      u.rate = 1;
-      u.onend = next;
-      u.onerror = next;
-      window.speechSynthesis.speak(u);
-    }
-    if (statusEl) statusEl.textContent = "جاري قراءة التلخيص فقط...";
-    next();
+    });
   }
 
-  var speakBtn = document.getElementById("ak-speak-btn");
-  var stopBtn = document.getElementById("ak-stop-btn");
-  var ytBtn = document.getElementById("ak-yt-btn");
-  var status = document.getElementById("ak-media-status");
+  window.addEventListener("aksuccess:owner-unlocked", function (ev) {
+    isPremiumActive = true;
+    window.__AKSUCCESS_OWNER_UNLOCKED__ = true;
+    try {
+      localStorage.setItem("aksuccess_owner_state", JSON.stringify({
+        active: true,
+        role: (ev && ev.detail && ev.detail.role) || "owner",
+        expires_at: (ev && ev.detail && ev.detail.expires_at) || "lifetime"
+      }));
+    } catch (e) {}
+    renderPremiumStatus();
+    const box = document.getElementById("premium-box");
+    if (box) box.dataset.ownerUnlocked = "1";
+  });
 
-  if (speakBtn) {
-    speakBtn.addEventListener("click", function () {
-      speakChunks(getCleanSummaryText(), status);
-    });
-  }
-  if (stopBtn && "speechSynthesis" in window) {
-    stopBtn.addEventListener("click", function () {
-      window.speechSynthesis.cancel();
-      if (status) status.textContent = "تم إيقاف الصوت.";
-    });
-  }
-  if (ytBtn) {
-    ytBtn.addEventListener("click", function () {
-      var txt = getCleanSummaryText();
-      var topic = (txt.split(/[.،\n]/)[0] || "شرح الدرس").trim().slice(0, 80);
-      window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(topic), "_blank", "noopener");
-    });
-  }
+  renderPremiumStatus();
 })();
 </script>
-<!-- AKSUCCESS_FREE_MEDIA_END -->
+<!-- AKSUCCESS_PREMIUM_END -->
 </body>
 </html>
-
-
 
 
 
