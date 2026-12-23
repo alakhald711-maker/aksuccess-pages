@@ -921,7 +921,6 @@ if (location.hash === "#resetauth") {
 (function(){
   const SESSION_KEY = "A.Ksuccess_session_v1";
   const USERS_KEY   = "A.Ksuccess_users_v1";
-
   function lockModalClosed(){
     const sess = (localStorage.getItem(SESSION_KEY) || "").trim();
     if (!sess) return;
@@ -939,7 +938,6 @@ if (location.hash === "#resetauth") {
       }
     } catch {}
   }
-
   document.addEventListener("DOMContentLoaded", lockModalClosed);
   window.addEventListener("load", lockModalClosed);
   setInterval(lockModalClosed, 400);
@@ -961,42 +959,6 @@ if (location.hash === "#resetauth") {
 
 
 
-<script id="ak-hash-reset">
-if (location.hash === "#resetauth") {
-  localStorage.removeItem("A.Ksuccess_users_v1");
-  localStorage.removeItem("A.Ksuccess_session_v1");
-  localStorage.removeItem("aksuccess_owner_state");
-  history.replaceState(null, "", location.pathname + location.search);
-}
-</script>
-<script id="ak-session-guard">
-(function(){
-  const SESSION_KEY = "A.Ksuccess_session_v1";
-  const USERS_KEY   = "A.Ksuccess_users_v1";
-
-  function lockModalClosed(){
-    const sess = (localStorage.getItem(SESSION_KEY) || "").trim();
-    if (!sess) return;
-    const modal = document.getElementById("authModal");
-    if (modal) {
-      modal.style.setProperty("display", "none", "important");
-      modal.classList.remove("open", "show", "active");
-    }
-    const badge = document.getElementById("userBadge");
-    try {
-      const users = JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
-      const u = users[sess.toLowerCase()];
-      if (badge && u && (u.username || u.name)) {
-        badge.textContent = u.username || u.name;
-      }
-    } catch {}
-  }
-
-  document.addEventListener("DOMContentLoaded", lockModalClosed);
-  window.addEventListener("load", lockModalClosed);
-  setInterval(lockModalClosed, 400);
-})();
-</script>
 </body>
 </html>
 
