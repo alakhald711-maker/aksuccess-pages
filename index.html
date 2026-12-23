@@ -131,7 +131,7 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
       <div class="qbox" id="quizArea"><div class="mut">الصقي الدرس واضغطي «تلخيص ذكي» أو «توليد الأسئلة».</div></div>
     </div>
     <div class="card">
-      <h3>لوحة السكور والإرسال</h3>
+      <h3>لوحة السكور والشهادة</h3>
       <div class="stats">
         <div class="stat"><b id="stScore">0%</b><span class="mut">آخر درجة</span></div>
         <div class="stat"><b id="stBest">0%</b><span class="mut">أعلى سكور</span></div>
@@ -843,8 +843,85 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
   }, true);
 })();
 </script>
+<script id="ak-pdf-cert-script">
+(function(){
+  function getGradeMeta(pct){
+    const n = Number(pct) || 0;
+    if (n >= 85) return { label: "ممتاز", msg: "ألف مبروك! مستوى ممتاز وشغل يشرّف." };
+    if (n >= 70) return { label: "جيد جدًا", msg: "شد حيلك يا بطل، قربت!" };
+    if (n >= 50) return { label: "متوسط", msg: "بداية كويسة، راجع الغلطات وهتعلى أكتر." };
+    return { label: "ضعيف", msg: "حاول تاني، يمكن تيجي معاك امتياز المرة الجاية!" };
+  }
+
+  function extractScoreStats(){
+    const cards = [...document.querySelectorAll(".card, .stat, div")];
+    let lastScore = "0%", bestScore = "0%", attempts = "0";
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      const parentTxt = (el.parentElement?.innerText || "");
+      if (/آخر درجة/.test(parentTxt) && /%/.test(t)) lastScore = t;
+      if (/أعلى سكور/.test(parentTxt) && /%/.test(t)) bestScore = t;
+      if (/محاولات/.test(parentTxt) && /^\d+$/.test(t)) attempts = t;
+    });
+    const num = parseFloat(String(lastScore).replace(/[^\d.]/g, "")) || 0;
+    const userText = (document.body.innerText.match(/[^\n]+@[^\n)]+\)?/) || ["طالب"])[0].trim();
+    return { lastScore: num + "%", bestScore, attempts, num, userText };
+  }
+
+  function downloadGradePdf(){
+    const st = extractScoreStats();
+    const meta = getGradeMeta(st.num);
+    const now = new Date().toLocaleString("ar-EG");
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+    const win = window.open("", "_blank", "width=820,height=640");
+    if (!win) return alert("اسمح بالنوافذ المنبثقة (Pop-ups) لتحميل ملف PDF.");
+
+    win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الدرجة - A.Ksuccess</title>
+      <style>
+        body{font-family:Segoe UI,Tahoma,Arial,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:32px}
+        .sheet{max-width:720px;margin:auto;background:#fff;border:2px solid #0f172a;border-radius:16px;padding:32px}
+        .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:16px}
+        .badge{background:#0f172a;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+        .score{font-size:52px;font-weight:900;margin:20px 0 6px;color:#059669}
+        .msg{background:#f1f5f9;border-right:5px solid #0f172a;padding:14px 18px;border-radius:8px;font-size:18px;font-weight:700;margin:16px 0}
+        .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+        .box{border:1px solid #cbd5e1;border-radius:10px;padding:12px;text-align:center}
+        .mut{color:#64748b;font-size:13px;margin-top:24px}
+        @media print{body{background:#fff;padding:0}.sheet{border:none}}
+      </style></head><body>
+      <div class="sheet">
+        <div class="top">
+          <div><h1 style="margin:0;font-size:24px">A.Ksuccess — تقرير الدرجة</h1><div style="color:#475569;margin-top:4px">${esc(st.userText)}</div></div>
+          <span class="badge">${esc(meta.label)}</span>
+        </div>
+        <div class="score">${esc(st.lastScore)}</div>
+        <div class="msg">${esc(meta.msg)}</div>
+        <div class="grid">
+          <div class="box"><div>آخر درجة</div><b>${esc(st.lastScore)}</b></div>
+          <div class="box"><div>أعلى سكور</div><b>${esc(st.bestScore)}</b></div>
+          <div class="box"><div>عدد المحاولات</div><b>${esc(st.attempts)}</b></div>
+        </div>
+        <div class="mut">تاريخ الإصدار: ${esc(now)} — اختر «Save as PDF» من نافذة الطباعة.</div>
+      </div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script>
+    </body></html>`);
+    win.document.close();
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("#sendScoreBtn, #mailNow");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    downloadGradePdf();
+  }, true);
+})();
+</script>
 </body>
 </html>
+
 
 
 
