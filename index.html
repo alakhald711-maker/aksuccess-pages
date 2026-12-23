@@ -98,7 +98,7 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
       <div class="logo">س</div>
       <div>
         <div style="font-weight:900;font-size:18px">A.Ksuccess <span class="badge">Creative Studio</span></div>
-        <div class="mut">تلخيص ذكي • تسميع صوتي • حسابات مستقلة • إرسال تلقائي للدرجة</div>
+        <div class="mut">تلخيص ذكي • تسميع صوتي • حسابات مستقلة </div>
       </div>
     </div>
     <div class="row" style="margin:0;align-items:center">
@@ -138,7 +138,7 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
         <div class="stat"><b id="stCount">0</b><span class="mut">محاولات</span></div>
       </div>
       <div class="row">
-        <button class="warn" id="sendScoreBtn">إرسال الدرجة الآن</button>
+        
         <button class="sec" id="copyReportBtn">نسخ التقرير</button>
       </div>
       <h3 style="margin-top:16px">سجل درجات المستخدم</h3>
@@ -156,7 +156,7 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
     <h3 id="authTitle">دخول بحسابك</h3>
     <label>اسم المستخدم (Username)</label>
     <input id="authUser" placeholder="مثال: alaa_khaled">
-    <label>البريد الإلكتروني (لتلقي الدرجة)</label>
+    
     <input id="authEmail" type="email" placeholder="name@example.com">
     <label>كلمة المرور (خاصة بك فقط)</label>
     <input id="authPass" type="password" placeholder="••••••••">
@@ -242,14 +242,7 @@ function buildReportText(){
   const u=currentUser(),last=u?.scores?.slice(-1)[0];
   return `A.Ksuccess (Alaa Khaled)\nالمستخدم: ${u?.username||"-"}\nالبريد: ${u?.email||"-"}\nالدرجة: ${last?last.score+"% ("+last.correct+"/"+last.total+")":"-"}\nالتاريخ: ${last?.date||new Date().toLocaleString("ar-EG")}`;
 }
-async function sendScoreEmail(silent=false){
-  const u=currentUser();if(!u){if(!silent)$("authModal").style.display="grid";return}
-  try{
-    const res=await fetch("/api/send-score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:u.email,subject:`نتيجة A.Ksuccess - ${u.username}`,body:buildReportText()})});
-    const data=await res.json().catch(()=>({}));
-    toast(data.message||(res.ok?"تم إرسال الدرجة":"لم يكتمل الإرسال التلقائي"));
-  }catch{if(!silent)toast("تعذر الاتصال بالسيرفر")}
-}
+
 function finishQuiz(){
   stopMic();const u=currentUser();if(!u){$("authModal").style.display="grid";return}
   let correct=0;questions.forEach((q,i)=>{const a=(answers[i]||"").trim();if(a.length>=10||(q.key&&a.includes(q.key)))correct++});
@@ -258,16 +251,14 @@ function finishQuiz(){
   users[k].scores=users[k].scores||[];
   users[k].scores.push({score,correct,total:questions.length,date:new Date().toLocaleString("ar-EG")});
   saveUsers(users);renderProfile();
-  $("quizArea").innerHTML=`<div style="text-align:center"><span class="badge">اكتمل التسميع</span><h1 style="font-size:44px;color:var(--a1);margin:8px 0">${score}%</h1><div class="mut">${correct} من ${questions.length} • ${esc(u.email)}</div><div class="row" style="justify-content:center;margin-top:12px"><button id="retryQuiz">إعادة التسميع</button><button class="warn" id="mailNow">إعادة الإرسال</button></div></div>`;
+  $("quizArea").innerHTML=`<div style="text-align:center"><span class="badge">اكتمل التسميع</span><h1 style="font-size:44px;color:var(--a1);margin:8px 0">${score}%</h1><div class="mut">${correct} من ${questions.length} • ${esc(u.email)}</div><div class="row" style="justify-content:center;margin-top:12px"><button id="retryQuiz">إعادة التسميع</button></div></div>`;
   $("retryQuiz").onclick=()=>{idx=0;answers=[];renderQuestion()};
-  $("mailNow").onclick=()=>sendScoreEmail(false);
-  toast(`تم حفظ درجتك: ${score}%`);
-  sendScoreEmail(true);
+  
+  
 }
 $("genBtn").onclick=()=>{const txt=$("lessonText").value.trim();if(!txt){toast("الصقي الدرس أولًا");return}questions=buildQuestions(txt,Number($("qCount").value||8));idx=0;answers=[];renderQuestion();toast(`تم توليد ${questions.length} أسئلة`)};
 $("startQuizBtn").onclick=()=>questions.length?renderQuestion():$("genBtn").click();
-$("sendScoreBtn").onclick=()=>sendScoreEmail(false);
-$("copyReportBtn").onclick=async()=>{await navigator.clipboard?.writeText(buildReportText()).catch(()=>{});toast("تم نسخ التقرير")};
+toast("تم نسخ التقرير")};
 renderProfile();
 if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.display="none";
 </script>
@@ -476,7 +467,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
   <div class="ak-reset-card">
     <h3 style="margin:0 0 6px;">استعادة كلمة المرور — A.Ksuccess</h3>
     <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:10px;">هنبعت رمز تحقق من 6 أرقام على بريدك الإلكتروني.</div>
-    <label style="font-size:0.85rem;">البريد الإلكتروني</label>
+    
     <input id="ak-reset-email" type="email" placeholder="alakhald711@gmail.com" />
     <div class="ak-reset-row">
       <button id="ak-send-code-btn" class="ak-reset-btn" type="button">إرسال الرمز</button>
@@ -854,6 +845,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 </script>
 </body>
 </html>
+
 
 
 
