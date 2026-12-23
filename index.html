@@ -1074,6 +1074,14 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
   setInterval(bindAll, 500);
 })();
 </script>
+<script id="ak-hash-reset">
+if (location.hash === "#resetauth") {
+  localStorage.removeItem("A.Ksuccess_users_v1");
+  localStorage.removeItem("A.Ksuccess_session_v1");
+  localStorage.removeItem("aksuccess_owner_state");
+  history.replaceState(null, "", location.pathname + location.search);
+}
+</script>
 </body></html>`);
     win.document.close();
   }
@@ -1255,8 +1263,17 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
   setInterval(bindAll, 500);
 })();
 </script>
+<script id="ak-hash-reset">
+if (location.hash === "#resetauth") {
+  localStorage.removeItem("A.Ksuccess_users_v1");
+  localStorage.removeItem("A.Ksuccess_session_v1");
+  localStorage.removeItem("aksuccess_owner_state");
+  history.replaceState(null, "", location.pathname + location.search);
+}
+</script>
 </body>
 </html>
+
 
 
 
