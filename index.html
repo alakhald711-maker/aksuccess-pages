@@ -61,6 +61,37 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
 </style>
 </head>
 <body>
+<script>
+(function(){
+  const BASE_KEY = "aksuccess_owner_state";
+  function getOwnerKey(){
+    const sess = (localStorage.getItem("aksuccess_session") || localStorage.getItem("SESSION_KEY") || "").toLowerCase().trim();
+    return sess ? `${BASE_KEY}__${encodeURIComponent(sess)}` : `${BASE_KEY}__guest`;
+  }
+  const origGet = localStorage.getItem.bind(localStorage);
+  const origSet = localStorage.setItem.bind(localStorage);
+  const origRem = localStorage.removeItem.bind(localStorage);
+
+  // لو فيه مفتاح قديم عام، انقله للضيف مرة واحدة ثم احذفه عشان ما يتسربش لغيرك
+  const legacy = origGet(BASE_KEY);
+  if (legacy !== null) {
+    origRem(BASE_KEY);
+  }
+
+  localStorage.getItem = function(k){
+    if (k === BASE_KEY) return origGet(getOwnerKey());
+    return origGet(k);
+  };
+  localStorage.setItem = function(k, v){
+    if (k === BASE_KEY) return origSet(getOwnerKey(), v);
+    return origSet(k, v);
+  };
+  localStorage.removeItem = function(k){
+    if (k === BASE_KEY) return origRem(getOwnerKey());
+    return origRem(k);
+  };
+})();
+</script>
 <div class="wrap">
   <div class="top">
     <div class="brand">
@@ -157,7 +188,7 @@ function renderProfile(){
 }
 $("tabLogin").onclick=()=>setMode("login");$("tabRegister").onclick=()=>setMode("register");
 $("openAuthBtn").onclick=()=>$("authModal").style.display="grid";
-$("logoutBtn").onclick=()=>{localStorage.removeItem(SESSION_KEY);renderProfile();$("authModal").style.display="grid"};
+$("logoutBtn").onclick=()=>{localStorage.removeItem(SESSION_KEY);localStorage.removeItem("aksuccess_owner_state");localStorage.removeItem("aksuccess_owner_state");renderProfile();$("authModal").style.display="grid"};
 $("authSubmit").onclick=async()=>{
   const username=$("authUser").value.trim(),email=$("authEmail").value.trim(),pass=$("authPass").value;
   if(!username||!pass){$("authMsg").textContent="أدخلي اسم المستخدم وكلمة المرور.";return}
@@ -769,6 +800,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <!-- AKSUCCESS_PREMIUM_END -->
 </body>
 </html>
+
 
 
 
