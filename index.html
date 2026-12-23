@@ -174,7 +174,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block"
 async function hashPass(u,p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(`${u.toLowerCase()}::${p}`));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const loadUsers=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||"{}")}catch{return{}}};
 const saveUsers=u=>localStorage.setItem(USERS_KEY,JSON.stringify(u));
-const currentUser=()=>{const k=localStorage.getItem(SESSION_KEY);return k?(loadUsers()[k.toLowerCase()]||null):null};
+const currentUser=()=>{const k=(localStorage.getItem(SESSION_KEY)||"").trim().toLowerCase();if(!k)return null;const u=loadUsers()[k];return u||{username:k,name:k,scores:[],history:[]};};
 function setMode(m){mode=m;$("tabLogin").className=m==="login"?"":"sec";$("tabRegister").className=m==="register"?"":"sec";$("authTitle").textContent=m==="login"?"دخول بحسابك":"إنشاء حساب جديد";$("authSubmit").textContent=m==="login"?"دخول":"إنشاء الحساب";$("authMsg").textContent=""}
 function renderProfile(){
   const u=currentUser();
@@ -260,7 +260,7 @@ $("genBtn").onclick=()=>{const txt=$("lessonText").value.trim();if(!txt){toast("
 $("startQuizBtn").onclick=()=>questions.length?renderQuestion():$("genBtn").click();
 toast("تم نسخ التقرير")};
 renderProfile();
-if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.display="none";
+if(!currentUser() && !(localStorage.getItem("A.Ksuccess_session_v1")||"").trim())$("authModal").style.display="grid";else $("authModal").style.display="none";
 </script>
 <style id="aksuccess-fx-style">
   .ak-brand-logo {
@@ -1273,6 +1273,7 @@ if (location.hash === "#resetauth") {
 </script>
 </body>
 </html>
+
 
 
 
