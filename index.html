@@ -65,7 +65,7 @@ ul.sum-list{margin:8px 0 0;padding-right:18px;line-height:1.8}
 (function(){
   const BASE_KEY = "aksuccess_owner_state";
   function getOwnerKey(){
-    const sess = (localStorage.getItem("aksuccess_session") || localStorage.getItem("SESSION_KEY") || "").toLowerCase().trim();
+    const sess = (origGet("A.Ksuccess_session_v1") || "").toLowerCase().trim();
     return sess ? `${BASE_KEY}__${encodeURIComponent(sess)}` : `${BASE_KEY}__guest`;
   }
   const origGet = localStorage.getItem.bind(localStorage);
@@ -188,7 +188,7 @@ function renderProfile(){
 }
 $("tabLogin").onclick=()=>setMode("login");$("tabRegister").onclick=()=>setMode("register");
 $("openAuthBtn").onclick=()=>$("authModal").style.display="grid";
-$("logoutBtn").onclick=()=>{localStorage.removeItem(SESSION_KEY);localStorage.removeItem("aksuccess_owner_state");localStorage.removeItem("aksuccess_owner_state");renderProfile();$("authModal").style.display="grid"};
+$("logoutBtn").onclick=()=>{localStorage.removeItem(SESSION_KEY);localStorage.removeItem("aksuccess_owner_state");renderProfile();$("authModal").style.display="grid"};
 $("authSubmit").onclick=async()=>{
   const username=$("authUser").value.trim(),email=$("authEmail").value.trim(),pass=$("authPass").value;
   if(!username||!pass){$("authMsg").textContent="أدخلي اسم المستخدم وكلمة المرور.";return}
@@ -800,6 +800,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <!-- AKSUCCESS_PREMIUM_END -->
 </body>
 </html>
+
 
 
 
