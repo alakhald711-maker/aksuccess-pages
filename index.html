@@ -566,37 +566,87 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 </section>
 <script>
 (function () {
-  function getSummaryText() {
-    const el = document.querySelector("#summary, .summary, [data-summary]") || document.body;
-    return (el.innerText || "").trim().slice(0, 1500);
+  function getCleanSummaryText() {
+    var nodes = Array.from(document.querySelectorAll("#summary-output, #summary, .summary, [data-summary], div, section, article"));
+    var target = nodes.find(function (el) {
+      return el.querySelector && el.querySelector(".badge") && /ملخص/.test(el.textContent || "");
+    }) || document.querySelector("#summary-output, #summary, .summary, [data-summary]");
+
+    var raw = target ? (target.innerText || "") : "";
+    raw = raw
+      .replace(/ملخص ذكي/g, "")
+      .replace(/استماع للملخص صوتيًا|إيقاف الصوت|بحث في يوتيوب/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return raw.slice(0, 2200);
   }
-  const speakBtn = document.getElementById("ak-speak-btn");
-  const stopBtn = document.getElementById("ak-stop-btn");
-  const ytBtn = document.getElementById("ak-yt-btn");
-  const status = document.getElementById("ak-media-status");
-  if (speakBtn) {
-    speakBtn.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) {
-        if (status) status.textContent = "المتصفح لا يدعم القراءة الصوتية.";
+
+  function speakChunks(text, statusEl) {
+    if (!("speechSynthesis" in window)) {
+      if (statusEl) statusEl.textContent = "المتصفح لا يدعم القراءة الصوتية.";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    if (!text) {
+      if (statusEl) statusEl.textContent = "مفيش نص ملخص جاهز للقراءة دلوقتي.";
+      return;
+    }
+    var parts = text.match(/[^.!?؟\n]+[.!?؟\n]?/g) || [text];
+    var chunks = [];
+    var current = "";
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if ((current + " " + part).trim().length > 260) {
+        if (current.trim()) chunks.push(current.trim());
+        current = part;
+      } else {
+        current += " " + part;
+      }
+    }
+    if (current.trim()) chunks.push(current.trim());
+
+    var idx = 0;
+    var voices = window.speechSynthesis.getVoices();
+    var arVoice = voices.find(function (v) { return /ar/i.test(v.lang); });
+
+    function next() {
+      if (idx >= chunks.length) {
+        if (statusEl) statusEl.textContent = "انتهت القراءة الصوتية.";
         return;
       }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(getSummaryText() || "ملخص جاهز");
+      var u = new SpeechSynthesisUtterance(chunks[idx++]);
       u.lang = "ar-SA";
+      if (arVoice) u.voice = arVoice;
+      u.rate = 1;
+      u.onend = next;
+      u.onerror = next;
       window.speechSynthesis.speak(u);
-      if (status) status.textContent = "جاري القراءة الصوتية...";
+    }
+    if (statusEl) statusEl.textContent = "جاري قراءة الملخص...";
+    next();
+  }
+
+  var speakBtn = document.getElementById("ak-speak-btn");
+  var stopBtn = document.getElementById("ak-stop-btn");
+  var ytBtn = document.getElementById("ak-yt-btn");
+  var status = document.getElementById("ak-media-status");
+
+  if (speakBtn) {
+    speakBtn.addEventListener("click", function () {
+      speakChunks(getCleanSummaryText(), status);
     });
   }
   if (stopBtn && "speechSynthesis" in window) {
-    stopBtn.addEventListener("click", () => {
+    stopBtn.addEventListener("click", function () {
       window.speechSynthesis.cancel();
       if (status) status.textContent = "تم إيقاف الصوت.";
     });
   }
   if (ytBtn) {
-    ytBtn.addEventListener("click", () => {
-      const q = encodeURIComponent((getSummaryText().split("\n")[0] || "شرح الدرس").slice(0, 80));
-      window.open("https://www.youtube.com/results?search_query=" + q, "_blank", "noopener");
+    ytBtn.addEventListener("click", function () {
+      var txt = getCleanSummaryText();
+      var topic = (txt.split(/[.،\n]/)[0] || "شرح الدرس").trim().slice(0, 80);
+      window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(topic), "_blank", "noopener");
     });
   }
 })();
@@ -604,6 +654,7 @@ if(!currentUser())$("authModal").style.display="grid";else $("authModal").style.
 <!-- AKSUCCESS_FREE_MEDIA_END -->
 </body>
 </html>
+
 
 
 
